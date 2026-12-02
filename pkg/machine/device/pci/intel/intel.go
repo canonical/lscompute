@@ -6,21 +6,17 @@ import (
 	"github.com/canonical/lscompute/pkg/machine/host"
 )
 
-// AdditionalProperties returns device specific properties as a map[string]any.
-// No error is returned as a failure to look up properties is considered non-fatal, and likely due to missing drivers.
-// Any errors are logged to STDERR.
-func AdditionalProperties(h host.Host, slot string, isGpu bool) (map[string]any, error) {
-	var properties map[string]any
-	var err error
-
+// AdditionalProperties returns device specific properties
+func AdditionalProperties(h host.Host, slot string, isGpu bool) (any, error) {
 	if isGpu {
-		properties, err = gpuProperties(h, slot)
+		properties, err := gpuProperties(h, slot)
 		if err != nil {
 			return nil, fmt.Errorf("getting gpu properties: %w", err)
 		}
+		return properties, nil
 	}
 
 	// Future: handle other Intel device classes like NPUs
 
-	return properties, nil
+	return nil, nil
 }

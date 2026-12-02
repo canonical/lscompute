@@ -99,9 +99,8 @@ func TestGpuProperties_Intel(t *testing.T) {
 	if err != nil {
 		t.Fatalf("gpuProperties() unexpected error: %v", err)
 	}
-	vram, ok := props["vram"]
-	if !ok || vram == "" {
-		t.Errorf("expected 'vram' property, got props=%v", props)
+	if props.Vram == nil {
+		t.Errorf("expected vram property, got props=%+v", props)
 	}
 }
 
@@ -137,15 +136,15 @@ func TestGpuProperties_Intel_Error(t *testing.T) {
 	}
 }
 
-// TestGpuProperties_Intel_NoMatch verifies that an unrecognised slot returns no vram property without error.
+// TestGpuProperties_Intel_NoMatch verifies that an unrecognised slot returns a nil vram without error.
 func TestGpuProperties_Intel_NoMatch(t *testing.T) {
 	h := host.Fake(i5MachineRoot)
 	props, err := gpuProperties(h, "9999:99:99.9")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if _, ok := props["vram"]; ok {
-		t.Error("expected no 'vram' key for unmatched slot, but key is present")
+	if props.Vram != nil {
+		t.Errorf("expected nil vram for unmatched slot, got %d", *props.Vram)
 	}
 }
 

@@ -132,8 +132,11 @@ func TestGpuProperties(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if v, ok := props["vram"]; !ok || v == "" {
+			if props.Vram == nil {
 				t.Fatalf("expected vram property")
+			}
+			if props.Microarchitecture == "" {
+				t.Fatalf("expected microarchitecture property")
 			}
 		})
 	}
