@@ -7,25 +7,29 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/canonical/lscompute/pkg/machine/device/pci/gpu"
 	"github.com/canonical/lscompute/pkg/machine/host"
 )
 
-func gpuProperties(h host.Host, slot string) (map[string]any, error) {
-	properties := make(map[string]any)
+// GpuProperties are AMD-specific GPU properties.
+type GpuProperties struct {
+	gpu.Properties
+	// Microarchitecture is the gfx target, e.g. "gfx1032".
+	Microarchitecture string
+}
+
+func gpuProperties(h host.Host, slot string) (*GpuProperties, error) {
+	properties := &GpuProperties{}
 
 	vRamVal, err := vRam(h, slot)
 	if err != nil {
 		return nil, fmt.Errorf("looking up vram: %w", err)
 	}
-	if vRamVal != nil {
-		properties["vram"] = *vRamVal
-	}
-	gfxArch, err := gfxArchitecture(h, slot)
+	properties.Vram = vRamVal
+
+	properties.Microarchitecture, err = gfxArchitecture(h, slot)
 	if err != nil {
 		return nil, fmt.Errorf("looking up gfx architecture: %w", err)
-	}
-	if len(gfxArch) > 0 {
-		properties["microarchitecture"] = gfxArch
 	}
 
 	return properties, nil

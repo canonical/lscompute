@@ -9,9 +9,9 @@ import (
 const (
 	BusName = "pci"
 
-	vendorAmd    = uint16(0x1002)
-	vendorIntel  = uint16(0x8086)
-	vendorNvidia = uint16(0x10de)
+	VendorAmd    = uint16(0x1002)
+	VendorIntel  = uint16(0x8086)
+	VendorNvidia = uint16(0x10de)
 )
 
 // Device represents a single PCI device detected on the system.
@@ -28,8 +28,15 @@ type Device struct {
 	SubdeviceId          *uint16
 	FriendlyNames
 
-	// Vendor specific device key-value pairs
-	AdditionalProperties map[string]any
+	// AdditionalProperties holds vendor specific properties, or nil if none.
+	// The concrete type depends on VendorId and the device class:
+	//
+	//	VendorAmd GPU:    *amd.GpuProperties
+	//	VendorIntel GPU:  *intel.GpuProperties
+	//	VendorNvidia GPU: *nvidia.GpuProperties
+	//
+	// All GPU property types implement gpu.Provider for vendor-agnostic access.
+	AdditionalProperties any
 }
 
 // FriendlyNames holds human-readable names resolved from the pci.ids database.

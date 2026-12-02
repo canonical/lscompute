@@ -8,6 +8,9 @@ import (
 	"strings"
 
 	"github.com/canonical/lscompute/pkg/machine"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/amd"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/gpu"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/nvidia"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -300,28 +303,21 @@ func FormatBytes(b uint64) string {
 	}
 }
 
-func newPciAdditionalDeviceProperties(props map[string]any) *PciAdditionalDeviceProperties {
-	if len(props) == 0 {
-		return nil
+func newPciAdditionalDeviceProperties(props any) *PciAdditionalDeviceProperties {
+	ap := &PciAdditionalDeviceProperties{}
+
+	if g, ok := props.(gpu.Provider); ok && g.GPU().Vram != nil {
+		ap.Vram = *g.GPU().Vram
 	}
 
-	ap := &PciAdditionalDeviceProperties{}
-	if v, ok := props["microarchitecture"].(string); ok {
-		ap.Microarchitecture = v
+	switch p := props.(type) {
+	case *amd.GpuProperties:
+		ap.Microarchitecture = p.Microarchitecture
+	case *nvidia.GpuProperties:
+		ap.ComputeCapability = p.ComputeCapability
+		ap.NvidiaDriverVersion = p.DriverVersion
 	}
-	if v, ok := props["compute-capability"].(string); ok {
-		ap.ComputeCapability = v
-	}
-	if v, ok := props["nvidia-driver-version"].(string); ok {
-		ap.NvidiaDriverVersion = v
-	}
-	if v, ok := props["vram"]; ok {
-		if v != nil {
-			if n, ok := v.(uint64); ok {
-				ap.Vram = n
-			}
-		}
-	}
+
 	if *ap == (PciAdditionalDeviceProperties{}) {
 		return nil
 	}
