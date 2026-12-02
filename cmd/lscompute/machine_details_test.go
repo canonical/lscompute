@@ -115,10 +115,6 @@ func machineInfoForExamples() *machine.Machine {
 				Domain: fastrpc.ADSPDomain,
 				Index:  0,
 				Secure: false,
-				AdditionalProperties: map[string]string{
-					"test":  "test",
-					"test1": "1073741824",
-				},
 			},
 		},
 	}
@@ -275,11 +271,7 @@ func Example_marshalJson() {
 	//     },
 	//     {
 	//       "bus": "fastrpc",
-	//       "domain": "adsp",
-	//       "additional-properties": {
-	//         "test": "test",
-	//         "test1": "1073741824"
-	//       }
+	//       "domain": "adsp"
 	//     }
 	//   ]
 	// }
@@ -361,9 +353,6 @@ func Example_marshalPlain() {
 	//     product-name: 2.0 root hub
 	//   - bus: fastrpc
 	//     domain: adsp
-	//     additional-properties:
-	//       test: test
-	//       test1: "1073741824"
 }
 func TestHexIntMarshalJSON(t *testing.T) {
 	tests := []struct {

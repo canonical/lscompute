@@ -109,11 +109,10 @@ type UsbDeviceDetails struct {
 }
 
 type FastRPCDeviceDetails struct {
-	Bus                  string            `json:"bus" yaml:"bus"`
-	Domain               string            `json:"domain,omitempty" yaml:"domain,omitempty"`
-	Index                int               `json:"index,omitempty" yaml:"index,omitempty"`
-	Secure               bool              `json:"secure,omitempty" yaml:"secure,omitempty"`
-	AdditionalProperties map[string]string `json:"additional-properties,omitempty" yaml:"additional-properties,omitempty"`
+	Bus    string `json:"bus" yaml:"bus"`
+	Domain string `json:"domain,omitempty" yaml:"domain,omitempty"`
+	Index  int    `json:"index,omitempty" yaml:"index,omitempty"`
+	Secure bool   `json:"secure,omitempty" yaml:"secure,omitempty"`
 }
 
 type ApusysDeviceDetails struct {
@@ -205,11 +204,10 @@ func NewMachineDetails(info *machine.Machine) *MachineDetails {
 	// Add FastRPC devices
 	for _, d := range info.FastRPCDevices {
 		v.Devices = append(v.Devices, FastRPCDeviceDetails{
-			Bus:                  d.Bus,
-			Domain:               string(d.Domain),
-			Index:                d.Index,
-			Secure:               d.Secure,
-			AdditionalProperties: d.AdditionalProperties,
+			Bus:    d.Bus,
+			Domain: string(d.Domain),
+			Index:  d.Index,
+			Secure: d.Secure,
 		})
 	}
 

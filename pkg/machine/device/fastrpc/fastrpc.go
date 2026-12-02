@@ -33,9 +33,6 @@ type Device struct {
 	Domain FastRPCDomain
 	Index  int
 	Secure bool
-
-	// Vendor specific device key-value pairs
-	AdditionalProperties map[string]string
 }
 
 // fastRpc is the FastRPC bus implementation.
