@@ -98,14 +98,13 @@ type PciDeviceDetails struct {
 }
 
 type UsbDeviceDetails struct {
-	Bus                  string            `json:"bus" yaml:"bus"`
-	BusNumber            any               `json:"bus-number,omitempty" yaml:"bus-number,omitempty"`
-	DeviceNumber         uint8             `json:"device-number,omitempty" yaml:"device-number,omitempty"`
-	VendorId             HexInt            `json:"vendor-id,omitempty" yaml:"vendor-id,omitempty"`
-	ProductId            HexInt            `json:"product-id,omitempty" yaml:"product-id,omitempty"`
-	VendorName           string            `json:"vendor-name,omitempty" yaml:"vendor-name,omitempty"`
-	ProductName          string            `json:"product-name,omitempty" yaml:"product-name,omitempty"`
-	AdditionalProperties map[string]string `json:"additional-properties,omitempty" yaml:"additional-properties,omitempty"`
+	Bus          string `json:"bus" yaml:"bus"`
+	BusNumber    any    `json:"bus-number,omitempty" yaml:"bus-number,omitempty"`
+	DeviceNumber uint8  `json:"device-number,omitempty" yaml:"device-number,omitempty"`
+	VendorId     HexInt `json:"vendor-id,omitempty" yaml:"vendor-id,omitempty"`
+	ProductId    HexInt `json:"product-id,omitempty" yaml:"product-id,omitempty"`
+	VendorName   string `json:"vendor-name,omitempty" yaml:"vendor-name,omitempty"`
+	ProductName  string `json:"product-name,omitempty" yaml:"product-name,omitempty"`
 }
 
 type FastRPCDeviceDetails struct {
@@ -190,14 +189,13 @@ func NewMachineDetails(info *machine.Machine) *MachineDetails {
 	// Add USB devices
 	for _, d := range info.USBDevices {
 		v.Devices = append(v.Devices, UsbDeviceDetails{
-			Bus:                  d.Bus,
-			BusNumber:            HexInt(d.BusNumber),
-			DeviceNumber:         d.DeviceNumber,
-			VendorId:             HexInt(d.VendorId),
-			ProductId:            HexInt(d.ProductId),
-			VendorName:           d.VendorName,
-			ProductName:          d.ProductName,
-			AdditionalProperties: d.AdditionalProperties,
+			Bus:          d.Bus,
+			BusNumber:    HexInt(d.BusNumber),
+			DeviceNumber: d.DeviceNumber,
+			VendorId:     HexInt(d.VendorId),
+			ProductId:    HexInt(d.ProductId),
+			VendorName:   d.VendorName,
+			ProductName:  d.ProductName,
 		})
 	}
 
