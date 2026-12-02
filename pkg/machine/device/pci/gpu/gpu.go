@@ -16,8 +16,16 @@ func (p *Properties) GPU() *Properties {
 	return p
 }
 
-// Provider is implemented by every vendor-specific GPU property struct. It
-// allows reading generic GPU properties without switching on the vendor.
+// Provider is implemented by every vendor-specific GPU property struct, via
+// the GPU method promoted from the embedded Properties.
+//
+// A vendor-neutral consumer can use Provider to access generic GPU properties:
+//
+//	if g, ok := props.(gpu.Provider); ok {
+//		vram = g.GPU().Vram
+//	}
+//
+// Consumers that need vendor-specific fields should switch to the concrete type.
 type Provider interface {
 	GPU() *Properties
 }
