@@ -7,7 +7,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/canonical/lscompute/pkg/machine/device/pci/gpu"
 	"github.com/canonical/lscompute/pkg/machine/host"
 )
 
@@ -15,7 +14,8 @@ const clInfoTimeout = 10 * time.Second
 
 // GpuProperties are Intel-specific GPU properties.
 type GpuProperties struct {
-	gpu.Properties
+	// Vram is the total video memory in bytes, or nil if unknown.
+	Vram *uint64
 }
 
 func gpuProperties(h host.Host, slot string) (*GpuProperties, error) {
@@ -24,7 +24,7 @@ func gpuProperties(h host.Host, slot string) (*GpuProperties, error) {
 		return nil, fmt.Errorf("looking up vram: %w", err)
 	}
 
-	return &GpuProperties{Properties: gpu.Properties{Vram: vRamVal}}, nil
+	return &GpuProperties{Vram: vRamVal}, nil
 }
 
 func vRam(h host.Host, slot string) (*uint64, error) {

@@ -11,7 +11,6 @@ import (
 	"github.com/canonical/lscompute/pkg/machine/device/fastrpc"
 	"github.com/canonical/lscompute/pkg/machine/device/pci"
 	"github.com/canonical/lscompute/pkg/machine/device/pci/amd"
-	"github.com/canonical/lscompute/pkg/machine/device/pci/gpu"
 	"github.com/canonical/lscompute/pkg/machine/device/pci/intel"
 	"github.com/canonical/lscompute/pkg/machine/device/pci/nvidia"
 	"github.com/canonical/lscompute/pkg/machine/device/usb"
@@ -63,7 +62,7 @@ func machineInfoForExamples() *machine.Machine {
 				SubvendorId: new(uint16(0x1028)),
 				SubdeviceId: new(uint16(0x962)),
 				AdditionalProperties: &intel.GpuProperties{
-					Properties: gpu.Properties{Vram: new(uint64(14477950976))},
+					Vram: new(uint64(14477950976)),
 				},
 			},
 			{
@@ -76,7 +75,7 @@ func machineInfoForExamples() *machine.Machine {
 				SubvendorId: new(uint16(0x10DE)),
 				SubdeviceId: new(uint16(0x1B06)),
 				AdditionalProperties: &nvidia.GpuProperties{
-					Properties:        gpu.Properties{Vram: new(uint64(11811160064))},
+					Vram:              new(uint64(11811160064)),
 					ComputeCapability: "6.1",
 					DriverVersion:     "580.95.05",
 				},
@@ -91,7 +90,7 @@ func machineInfoForExamples() *machine.Machine {
 				SubvendorId: new(uint16(0x103C)),
 				SubdeviceId: new(uint16(0x89C6)),
 				AdditionalProperties: &amd.GpuProperties{
-					Properties:        gpu.Properties{Vram: new(uint64(8573157376))},
+					Vram:              new(uint64(8573157376)),
 					Microarchitecture: "gfx1032",
 				},
 			},

@@ -4,7 +4,6 @@ import (
 	"github.com/canonical/lscompute/pkg/machine"
 	"github.com/canonical/lscompute/pkg/machine/cpu"
 	"github.com/canonical/lscompute/pkg/machine/device/pci"
-	"github.com/canonical/lscompute/pkg/machine/device/pci/gpu"
 	"github.com/canonical/lscompute/pkg/machine/device/pci/intel"
 	"github.com/canonical/lscompute/pkg/machine/device/usb"
 	"github.com/canonical/lscompute/pkg/machine/disk"
@@ -46,7 +45,7 @@ func init() {
 				SubvendorId:          new(uint16(0x1028)),
 				SubdeviceId:          new(uint16(0xCC9)),
 				FriendlyNames:        pci.FriendlyNames{VendorName: "Intel Corporation", DeviceName: "Lunar Lake [Intel Arc Graphics 130V / 140V]", SubvendorName: "Dell"},
-				AdditionalProperties: &intel.GpuProperties{Properties: gpu.Properties{Vram: new(uint64(30221971456))}},
+				AdditionalProperties: &intel.GpuProperties{Vram: new(uint64(30221971456))},
 			},
 			{
 				Bus:           "pci",
