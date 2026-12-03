@@ -9,7 +9,7 @@ import (
 
 	"github.com/canonical/lscompute/pkg/machine"
 	"github.com/canonical/lscompute/pkg/machine/device/pci/amd"
-	"github.com/canonical/lscompute/pkg/machine/device/pci/gpu"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/intel"
 	"github.com/canonical/lscompute/pkg/machine/device/pci/nvidia"
 	"go.yaml.in/yaml/v4"
 )
@@ -300,24 +300,28 @@ func FormatBytes(b uint64) string {
 }
 
 func newPciAdditionalDeviceProperties(props any) *PciAdditionalDeviceProperties {
-	ap := &PciAdditionalDeviceProperties{}
+	var ap PciAdditionalDeviceProperties
 
-	if g, ok := props.(gpu.Provider); ok && g.GPU().Vram != nil {
-		ap.Vram = *g.GPU().Vram
-	}
-
+	var vram *uint64
 	switch p := props.(type) {
+	case *intel.GpuProperties:
+		vram = p.Vram
 	case *amd.GpuProperties:
+		vram = p.Vram
 		ap.Microarchitecture = p.Microarchitecture
 	case *nvidia.GpuProperties:
+		vram = p.Vram
 		ap.ComputeCapability = p.ComputeCapability
 		ap.DriverVersion = p.DriverVersion
-	}
-
-	if *ap == (PciAdditionalDeviceProperties{}) {
+	default:
 		return nil
 	}
-	return ap
+
+	if vram != nil {
+		ap.Vram = *vram
+	}
+
+	return &ap
 }
 
 // HexInt Custom type to handle hex values
