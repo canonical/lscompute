@@ -29,13 +29,7 @@ type Device struct {
 	FriendlyNames
 
 	// AdditionalProperties holds vendor specific properties, or nil if none.
-	// The concrete type depends on VendorId and the device class:
-	//
-	//	VendorAmd GPU:    *amd.GpuProperties
-	//	VendorIntel GPU:  *intel.GpuProperties
-	//	VendorNvidia GPU: *nvidia.GpuProperties
-	//
-	// All GPU property types implement gpu.Provider for vendor-agnostic access.
+	// The concrete type depends on vendor and the device class
 	AdditionalProperties any
 }
 

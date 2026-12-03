@@ -7,7 +7,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/canonical/lscompute/pkg/machine/device/pci/gpu"
 	"github.com/canonical/lscompute/pkg/machine/host"
 )
 
@@ -15,9 +14,12 @@ const nvidiaSmiTimeout = 30 * time.Second
 
 // GpuProperties are NVIDIA-specific GPU properties.
 type GpuProperties struct {
-	gpu.Properties
+	// Vram is the total video memory in bytes, or nil if unknown.
+	Vram *uint64
+	// ComputeCapability is the CUDA compute capability, e.g. "8.6".
 	ComputeCapability string
-	DriverVersion     string
+	// DriverVersion is the installed NVIDIA driver version, e.g. "580.95.05".
+	DriverVersion string
 }
 
 func gpuProperties(h host.Host, slot string) (*GpuProperties, error) {
