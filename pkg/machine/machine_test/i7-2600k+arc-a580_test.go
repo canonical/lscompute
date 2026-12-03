@@ -4,7 +4,6 @@ import (
 	"github.com/canonical/lscompute/pkg/machine"
 	"github.com/canonical/lscompute/pkg/machine/cpu"
 	"github.com/canonical/lscompute/pkg/machine/device/pci"
-	"github.com/canonical/lscompute/pkg/machine/device/pci/gpu"
 	"github.com/canonical/lscompute/pkg/machine/device/pci/intel"
 	"github.com/canonical/lscompute/pkg/machine/disk"
 	"github.com/canonical/lscompute/pkg/machine/memory"
@@ -204,7 +203,7 @@ func init() {
 				DeviceId:             0x56A2,
 				SubvendorId:          new(uint16(0x1849)),
 				SubdeviceId:          new(uint16(0x6003)),
-				AdditionalProperties: &intel.GpuProperties{Properties: gpu.Properties{Vram: new(uint64(8096681984))}},
+				AdditionalProperties: &intel.GpuProperties{Vram: new(uint64(8096681984))},
 			},
 			{
 				Bus:         "pci",

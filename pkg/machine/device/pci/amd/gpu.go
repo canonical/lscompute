@@ -7,13 +7,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/canonical/lscompute/pkg/machine/device/pci/gpu"
 	"github.com/canonical/lscompute/pkg/machine/host"
 )
 
 // GpuProperties are AMD-specific GPU properties.
 type GpuProperties struct {
-	gpu.Properties
+	// Vram is the total video memory in bytes, or nil if unknown.
+	Vram *uint64
 	// Microarchitecture is the gfx target, e.g. "gfx1032".
 	Microarchitecture string
 }

@@ -5,7 +5,6 @@ import (
 	"github.com/canonical/lscompute/pkg/machine/cpu"
 	"github.com/canonical/lscompute/pkg/machine/device/pci"
 	"github.com/canonical/lscompute/pkg/machine/device/pci/amd"
-	"github.com/canonical/lscompute/pkg/machine/device/pci/gpu"
 	"github.com/canonical/lscompute/pkg/machine/disk"
 	"github.com/canonical/lscompute/pkg/machine/memory"
 )
@@ -280,7 +279,7 @@ func init() {
 				DeviceId:             0x1114,
 				SubvendorId:          new(uint16(0x17AA)),
 				SubdeviceId:          new(uint16(0x512F)),
-				AdditionalProperties: &amd.GpuProperties{Properties: gpu.Properties{Vram: new(uint64(8589934592))}, Microarchitecture: "gfx1152"},
+				AdditionalProperties: &amd.GpuProperties{Vram: new(uint64(8589934592)), Microarchitecture: "gfx1152"},
 			},
 			{
 				Bus:         "pci",
