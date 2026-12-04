@@ -242,7 +242,7 @@ func Example_marshalJson() {
 	//       "additional-properties": {
 	//         "vram": 11811160064,
 	//         "compute-capability": "6.1",
-	//         "nvidia-driver-version": "580.95.05"
+	//         "driver-version": "580.95.05"
 	//       }
 	//     },
 	//     {
@@ -331,7 +331,7 @@ func Example_marshalPlain() {
 	//     additional-properties:
 	//       vram: 11.0G
 	//       compute-capability: "6.1"
-	//       nvidia-driver-version: 580.95.05
+	//       driver-version: 580.95.05
 	//   - bus: pci
 	//     slot: "0000:03:00.0"
 	//     bus-number: "0x3"
