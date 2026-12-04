@@ -4,6 +4,8 @@ import (
 	"github.com/canonical/lscompute/pkg/machine"
 	"github.com/canonical/lscompute/pkg/machine/cpu"
 	"github.com/canonical/lscompute/pkg/machine/device/pci"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/intel"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/nvidia"
 	"github.com/canonical/lscompute/pkg/machine/disk"
 	"github.com/canonical/lscompute/pkg/machine/memory"
 )
@@ -43,14 +45,15 @@ func init() {
 				SubdeviceId: new(uint16(0x5000)),
 			},
 			{
-				Bus:         "pci",
-				Slot:        "0000:00:02.0",
-				BusNumber:   0x0,
-				DeviceClass: 0x300,
-				VendorId:    0x8086,
-				DeviceId:    0x162,
-				SubvendorId: new(uint16(0x1458)),
-				SubdeviceId: new(uint16(0xD000)),
+				Bus:                  "pci",
+				Slot:                 "0000:00:02.0",
+				BusNumber:            0x0,
+				DeviceClass:          0x300,
+				VendorId:             0x8086,
+				DeviceId:             0x162,
+				SubvendorId:          new(uint16(0x1458)),
+				SubdeviceId:          new(uint16(0xD000)),
+				AdditionalProperties: &intel.GpuProperties{},
 			},
 			{
 				Bus:                  "pci",
@@ -197,7 +200,7 @@ func init() {
 				DeviceId:             0x1B06,
 				SubvendorId:          new(uint16(0x10DE)),
 				SubdeviceId:          new(uint16(0x1B06)),
-				AdditionalProperties: map[string]any{"compute-capability": "6.1", "nvidia-driver-version": "580.95.05", "vram": uint64(11811160064)},
+				AdditionalProperties: &nvidia.GpuProperties{Vram: new(uint64(11811160064)), ComputeCapability: "6.1", DriverVersion: "580.95.05"},
 			},
 			{
 				Bus:         "pci",
@@ -238,14 +241,15 @@ func init() {
 				SubdeviceId: new(uint16(0x0)),
 			},
 			{
-				Bus:         "pci",
-				Slot:        "0000:04:00.0",
-				BusNumber:   0x4,
-				DeviceClass: 0x300,
-				VendorId:    0x8086,
-				DeviceId:    0x56A2,
-				SubvendorId: new(uint16(0x1849)),
-				SubdeviceId: new(uint16(0x6003)),
+				Bus:                  "pci",
+				Slot:                 "0000:04:00.0",
+				BusNumber:            0x4,
+				DeviceClass:          0x300,
+				VendorId:             0x8086,
+				DeviceId:             0x56A2,
+				SubvendorId:          new(uint16(0x1849)),
+				SubdeviceId:          new(uint16(0x6003)),
+				AdditionalProperties: &intel.GpuProperties{},
 			},
 			{
 				Bus:         "pci",

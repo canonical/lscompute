@@ -162,14 +162,14 @@ func TestGpuProperties_Nvidia(t *testing.T) {
 	if err != nil {
 		t.Fatalf("gpuProperties() unexpected error: %v", err)
 	}
-	if v, ok := props["vram"]; !ok || v == "" {
-		t.Errorf("expected 'vram' property, got %v", props)
+	if props.Vram == nil {
+		t.Errorf("expected vram property, got %+v", props)
 	}
-	if v, ok := props["compute-capability"]; !ok || v == "" {
-		t.Errorf("expected 'compute-capability' property, got %v", props)
+	if props.ComputeCapability == "" {
+		t.Errorf("expected compute capability property, got %+v", props)
 	}
-	if v, ok := props["nvidia-driver-version"]; !ok || v != "580.95.05" {
-		t.Errorf("expected 'nvidia-driver-version' property, got %v", props)
+	if props.DriverVersion != "580.95.05" {
+		t.Errorf("expected driver version 580.95.05, got %q", props.DriverVersion)
 	}
 }
 
@@ -205,7 +205,7 @@ func TestGpuProperties_Nvidia_VRamError(t *testing.T) {
 	}
 }
 
-// TestGpuProperties_Nvidia_NilVram verifies that a [N/A] vram response produces no "vram" property.
+// TestGpuProperties_Nvidia_NilVram verifies that a [N/A] vram response produces a nil Vram.
 func TestGpuProperties_Nvidia_NilVram(t *testing.T) {
 	dir := t.TempDir()
 	slot := "0000:00:00.0"
@@ -227,11 +227,11 @@ func TestGpuProperties_Nvidia_NilVram(t *testing.T) {
 	if err != nil {
 		t.Fatalf("gpuProperties() unexpected error: %v", err)
 	}
-	if val, ok := props["vram"]; !ok || val != nil {
-		t.Errorf("expected 'vram' key present and nil when vram is [N/A], got %v (present=%v)", val, ok)
+	if props.Vram != nil {
+		t.Errorf("expected nil vram when vram is [N/A], got %d", *props.Vram)
 	}
-	if v, ok := props["compute-capability"]; !ok || v != "6.1" {
-		t.Errorf("expected compute-capability=6.1, got %q (ok=%v)", v, ok)
+	if props.ComputeCapability != "6.1" {
+		t.Errorf("expected compute capability 6.1, got %q", props.ComputeCapability)
 	}
 }
 

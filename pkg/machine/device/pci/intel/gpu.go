@@ -12,18 +12,19 @@ import (
 
 const clInfoTimeout = 10 * time.Second
 
-func gpuProperties(h host.Host, slot string) (map[string]any, error) {
-	properties := make(map[string]any)
+// GpuProperties are Intel-specific GPU properties.
+type GpuProperties struct {
+	// Vram is the total video memory in bytes, or nil if unknown.
+	Vram *uint64
+}
 
+func gpuProperties(h host.Host, slot string) (*GpuProperties, error) {
 	vRamVal, err := vRam(h, slot)
 	if err != nil {
 		return nil, fmt.Errorf("looking up vram: %w", err)
 	}
-	if vRamVal != nil {
-		properties["vram"] = *vRamVal
-	}
 
-	return properties, nil
+	return &GpuProperties{Vram: vRamVal}, nil
 }
 
 func vRam(h host.Host, slot string) (*uint64, error) {

@@ -27,11 +27,6 @@ func addAdditionalProperties(h host.Host, devices []Device) ([]Device, []string)
 				warnings = append(warnings, fmt.Sprintf("unable to get additional properties for pci device: %s", err))
 			}
 		}
-		// Normalise an empty result to nil so that "no additional properties"
-		// has a single canonical representation.
-		if len(properties) == 0 {
-			properties = nil
-		}
 		devices[i].AdditionalProperties = properties
 	}
 
@@ -40,21 +35,21 @@ func addAdditionalProperties(h host.Host, devices []Device) ([]Device, []string)
 
 // additionalProperties dispatches to the correct vendor package based on the
 // device's vendor ID. Add a new case here when a new vendor is supported.
-func additionalProperties(h host.Host, device Device) (map[string]any, error) {
+func additionalProperties(h host.Host, device Device) (any, error) {
 	switch device.VendorId {
-	case vendorAmd:
+	case VendorAmd:
 		props, err := amd.AdditionalProperties(h, device.Slot, device.IsGpu())
 		if err != nil {
 			return nil, fmt.Errorf("AMD: %w", err)
 		}
 		return props, nil
-	case vendorNvidia:
+	case VendorNvidia:
 		props, err := nvidia.AdditionalProperties(h, device.Slot, device.IsGpu())
 		if err != nil {
 			return nil, fmt.Errorf("NVIDIA: %w", err)
 		}
 		return props, nil
-	case vendorIntel:
+	case VendorIntel:
 		props, err := intel.AdditionalProperties(h, device.Slot, device.IsGpu())
 		if err != nil {
 			return nil, fmt.Errorf("Intel: %w", err)

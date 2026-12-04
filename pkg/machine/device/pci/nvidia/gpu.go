@@ -12,33 +12,33 @@ import (
 
 const nvidiaSmiTimeout = 30 * time.Second
 
-func gpuProperties(h host.Host, slot string) (map[string]any, error) {
-	properties := make(map[string]any)
+// GpuProperties are NVIDIA-specific GPU properties.
+type GpuProperties struct {
+	// Vram is the total video memory in bytes, or nil if unknown.
+	Vram *uint64
+	// ComputeCapability is the CUDA compute capability, e.g. "8.6".
+	ComputeCapability string
+	// DriverVersion is the installed NVIDIA driver version, e.g. "580.95.05".
+	DriverVersion string
+}
+
+func gpuProperties(h host.Host, slot string) (*GpuProperties, error) {
+	properties := &GpuProperties{}
 
 	vRamVal, err := vRam(h, slot)
 	if err != nil {
 		return nil, fmt.Errorf("looking up vram: %w", err)
 	}
-	if vRamVal != nil {
-		properties["vram"] = *vRamVal
-	} else {
-		properties["vram"] = nil
-	}
+	properties.Vram = vRamVal
 
-	ccVal, err := computeCapability(h, slot)
+	properties.ComputeCapability, err = computeCapability(h, slot)
 	if err != nil {
 		return nil, fmt.Errorf("looking up compute capability: %w", err)
 	}
-	if ccVal != "" {
-		properties["compute-capability"] = ccVal
-	}
 
-	driverVal, err := driverVersion(h, slot)
+	properties.DriverVersion, err = driverVersion(h, slot)
 	if err != nil {
 		return nil, fmt.Errorf("looking up driver version: %w", err)
-	}
-	if driverVal != "" {
-		properties["nvidia-driver-version"] = driverVal
 	}
 
 	return properties, nil

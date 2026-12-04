@@ -17,9 +17,6 @@ type Device struct {
 	VendorId     uint16
 	ProductId    uint16
 	FriendlyNames
-
-	// Vendor specific device key-value pairs
-	AdditionalProperties map[string]string
 }
 
 // FriendlyNames holds human-readable names resolved from the usb.ids database.

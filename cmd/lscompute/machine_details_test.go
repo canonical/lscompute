@@ -10,6 +10,9 @@ import (
 	"github.com/canonical/lscompute/pkg/machine/device/apusys"
 	"github.com/canonical/lscompute/pkg/machine/device/fastrpc"
 	"github.com/canonical/lscompute/pkg/machine/device/pci"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/amd"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/intel"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/nvidia"
 	"github.com/canonical/lscompute/pkg/machine/device/usb"
 	"github.com/canonical/lscompute/pkg/machine/disk"
 	"github.com/canonical/lscompute/pkg/machine/memory"
@@ -58,8 +61,8 @@ func machineInfoForExamples() *machine.Machine {
 				DeviceId:    0x9B41,
 				SubvendorId: new(uint16(0x1028)),
 				SubdeviceId: new(uint16(0x962)),
-				AdditionalProperties: map[string]any{
-					"vram": uint64(14477950976),
+				AdditionalProperties: &intel.GpuProperties{
+					Vram: new(uint64(14477950976)),
 				},
 			},
 			{
@@ -71,10 +74,10 @@ func machineInfoForExamples() *machine.Machine {
 				DeviceId:    0x1B06,
 				SubvendorId: new(uint16(0x10DE)),
 				SubdeviceId: new(uint16(0x1B06)),
-				AdditionalProperties: map[string]any{
-					"vram":                  uint64(11811160064),
-					"compute-capability":    "6.1",
-					"nvidia-driver-version": "580.95.05",
+				AdditionalProperties: &nvidia.GpuProperties{
+					Vram:              new(uint64(11811160064)),
+					ComputeCapability: "6.1",
+					DriverVersion:     "580.95.05",
 				},
 			},
 			{
@@ -86,9 +89,9 @@ func machineInfoForExamples() *machine.Machine {
 				DeviceId:    0x73E1,
 				SubvendorId: new(uint16(0x103C)),
 				SubdeviceId: new(uint16(0x89C6)),
-				AdditionalProperties: map[string]any{
-					"microarchitecture": "gfx1032",
-					"vram":              uint64(8573157376),
+				AdditionalProperties: &amd.GpuProperties{
+					Vram:              new(uint64(8573157376)),
+					Microarchitecture: "gfx1032",
 				},
 			},
 		},
@@ -111,10 +114,6 @@ func machineInfoForExamples() *machine.Machine {
 				Domain: fastrpc.ADSPDomain,
 				Index:  0,
 				Secure: false,
-				AdditionalProperties: map[string]string{
-					"test":  "test",
-					"test1": "1073741824",
-				},
 			},
 		},
 	}
@@ -271,11 +270,7 @@ func Example_marshalJson() {
 	//     },
 	//     {
 	//       "bus": "fastrpc",
-	//       "domain": "adsp",
-	//       "additional-properties": {
-	//         "test": "test",
-	//         "test1": "1073741824"
-	//       }
+	//       "domain": "adsp"
 	//     }
 	//   ]
 	// }
@@ -357,9 +352,6 @@ func Example_marshalPlain() {
 	//     product-name: 2.0 root hub
 	//   - bus: fastrpc
 	//     domain: adsp
-	//     additional-properties:
-	//       test: test
-	//       test1: "1073741824"
 }
 func TestHexIntMarshalJSON(t *testing.T) {
 	tests := []struct {

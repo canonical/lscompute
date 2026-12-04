@@ -8,6 +8,9 @@ import (
 	"strings"
 
 	"github.com/canonical/lscompute/pkg/machine"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/amd"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/intel"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/nvidia"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -95,22 +98,20 @@ type PciDeviceDetails struct {
 }
 
 type UsbDeviceDetails struct {
-	Bus                  string            `json:"bus" yaml:"bus"`
-	BusNumber            any               `json:"bus-number,omitempty" yaml:"bus-number,omitempty"`
-	DeviceNumber         uint8             `json:"device-number,omitempty" yaml:"device-number,omitempty"`
-	VendorId             HexInt            `json:"vendor-id,omitempty" yaml:"vendor-id,omitempty"`
-	ProductId            HexInt            `json:"product-id,omitempty" yaml:"product-id,omitempty"`
-	VendorName           string            `json:"vendor-name,omitempty" yaml:"vendor-name,omitempty"`
-	ProductName          string            `json:"product-name,omitempty" yaml:"product-name,omitempty"`
-	AdditionalProperties map[string]string `json:"additional-properties,omitempty" yaml:"additional-properties,omitempty"`
+	Bus          string `json:"bus" yaml:"bus"`
+	BusNumber    any    `json:"bus-number,omitempty" yaml:"bus-number,omitempty"`
+	DeviceNumber uint8  `json:"device-number,omitempty" yaml:"device-number,omitempty"`
+	VendorId     HexInt `json:"vendor-id,omitempty" yaml:"vendor-id,omitempty"`
+	ProductId    HexInt `json:"product-id,omitempty" yaml:"product-id,omitempty"`
+	VendorName   string `json:"vendor-name,omitempty" yaml:"vendor-name,omitempty"`
+	ProductName  string `json:"product-name,omitempty" yaml:"product-name,omitempty"`
 }
 
 type FastRPCDeviceDetails struct {
-	Bus                  string            `json:"bus" yaml:"bus"`
-	Domain               string            `json:"domain,omitempty" yaml:"domain,omitempty"`
-	Index                int               `json:"index,omitempty" yaml:"index,omitempty"`
-	Secure               bool              `json:"secure,omitempty" yaml:"secure,omitempty"`
-	AdditionalProperties map[string]string `json:"additional-properties,omitempty" yaml:"additional-properties,omitempty"`
+	Bus    string `json:"bus" yaml:"bus"`
+	Domain string `json:"domain,omitempty" yaml:"domain,omitempty"`
+	Index  int    `json:"index,omitempty" yaml:"index,omitempty"`
+	Secure bool   `json:"secure,omitempty" yaml:"secure,omitempty"`
 }
 
 type ApusysDeviceDetails struct {
@@ -188,25 +189,23 @@ func NewMachineDetails(info *machine.Machine) *MachineDetails {
 	// Add USB devices
 	for _, d := range info.USBDevices {
 		v.Devices = append(v.Devices, UsbDeviceDetails{
-			Bus:                  d.Bus,
-			BusNumber:            HexInt(d.BusNumber),
-			DeviceNumber:         d.DeviceNumber,
-			VendorId:             HexInt(d.VendorId),
-			ProductId:            HexInt(d.ProductId),
-			VendorName:           d.VendorName,
-			ProductName:          d.ProductName,
-			AdditionalProperties: d.AdditionalProperties,
+			Bus:          d.Bus,
+			BusNumber:    HexInt(d.BusNumber),
+			DeviceNumber: d.DeviceNumber,
+			VendorId:     HexInt(d.VendorId),
+			ProductId:    HexInt(d.ProductId),
+			VendorName:   d.VendorName,
+			ProductName:  d.ProductName,
 		})
 	}
 
 	// Add FastRPC devices
 	for _, d := range info.FastRPCDevices {
 		v.Devices = append(v.Devices, FastRPCDeviceDetails{
-			Bus:                  d.Bus,
-			Domain:               string(d.Domain),
-			Index:                d.Index,
-			Secure:               d.Secure,
-			AdditionalProperties: d.AdditionalProperties,
+			Bus:    d.Bus,
+			Domain: string(d.Domain),
+			Index:  d.Index,
+			Secure: d.Secure,
 		})
 	}
 
@@ -300,32 +299,29 @@ func FormatBytes(b uint64) string {
 	}
 }
 
-func newPciAdditionalDeviceProperties(props map[string]any) *PciAdditionalDeviceProperties {
-	if len(props) == 0 {
+func newPciAdditionalDeviceProperties(props any) *PciAdditionalDeviceProperties {
+	var ap PciAdditionalDeviceProperties
+
+	var vram *uint64
+	switch p := props.(type) {
+	case *intel.GpuProperties:
+		vram = p.Vram
+	case *amd.GpuProperties:
+		vram = p.Vram
+		ap.Microarchitecture = p.Microarchitecture
+	case *nvidia.GpuProperties:
+		vram = p.Vram
+		ap.ComputeCapability = p.ComputeCapability
+		ap.NvidiaDriverVersion = p.DriverVersion
+	default:
 		return nil
 	}
 
-	ap := &PciAdditionalDeviceProperties{}
-	if v, ok := props["microarchitecture"].(string); ok {
-		ap.Microarchitecture = v
+	if vram != nil {
+		ap.Vram = *vram
 	}
-	if v, ok := props["compute-capability"].(string); ok {
-		ap.ComputeCapability = v
-	}
-	if v, ok := props["nvidia-driver-version"].(string); ok {
-		ap.NvidiaDriverVersion = v
-	}
-	if v, ok := props["vram"]; ok {
-		if v != nil {
-			if n, ok := v.(uint64); ok {
-				ap.Vram = n
-			}
-		}
-	}
-	if *ap == (PciAdditionalDeviceProperties{}) {
-		return nil
-	}
-	return ap
+
+	return &ap
 }
 
 // HexInt Custom type to handle hex values
