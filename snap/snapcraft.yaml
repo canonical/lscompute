@@ -107,7 +107,6 @@ parts:
       - git
     override-pull: |
       craftctl default
-      # version: git only reads annotated tags, and the release tags are lightweight
       craftctl set version="$(git -C "$CRAFT_PROJECT_DIR" describe --tags --dirty --always | sed 's/^v//')"
 
 apps:
