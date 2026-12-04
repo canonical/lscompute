@@ -39,6 +39,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # checkout full history to look up version from tags
+          fetch-depth: 0
 
       - name: Build snap
         uses: snapcore/action-build@v1
