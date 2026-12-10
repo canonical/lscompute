@@ -47,18 +47,22 @@ func vRam(h host.Host, slot string) (uint64, error) {
 	if len(clinfo.Devices) == 0 {
 		return 0, fmt.Errorf("clinfo: no devices found")
 	}
-	if len(clinfo.Devices[0].Online) == 0 {
-		return 0, fmt.Errorf("clinfo: no online devices found")
-	}
 
-	var vramValue uint64
-	// Search for the device with a matching PCI address
-	for _, clInfoDevice := range clinfo.Devices[0].Online {
-		if strings.Contains(clInfoDevice.ClDevicePciBusInfoKhr, slot) {
-			vramValue = clInfoDevice.ClDeviceGlobalMemSize
+	// clinfo groups devices by OpenCL platform; search all of them.
+	foundOnline := false
+	for _, platform := range clinfo.Devices {
+		for _, clInfoDevice := range platform.Online {
+			foundOnline = true
+			// Search for the device with a matching PCI address
+			if strings.Contains(clInfoDevice.ClDevicePciBusInfoKhr, slot) {
+				return clInfoDevice.ClDeviceGlobalMemSize, nil
+			}
 		}
 	}
-	return vramValue, nil
+	if !foundOnline {
+		return 0, fmt.Errorf("clinfo: no online devices found")
+	}
+	return 0, nil
 }
 
 func parseClinfoJson(clinfoJson []byte) (Clinfo, error) {

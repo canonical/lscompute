@@ -1,0 +1,22 @@
+{
+  "devices": [
+    {
+      "online": [
+        {
+          "CL_DEVICE_NAME": "NVIDIA GeForce RTX 4050 Laptop GPU",
+          "CL_DEVICE_PCI_BUS_INFO_KHR": "PCI-E, 0000:01:00.0",
+          "CL_DEVICE_GLOBAL_MEM_SIZE": 6053232640
+        }
+      ]
+    },
+    {
+      "online": [
+        {
+          "CL_DEVICE_NAME": "Intel(R) UHD Graphics",
+          "CL_DEVICE_PCI_BUS_INFO_KHR": "PCI-E, 0000:00:02.0",
+          "CL_DEVICE_GLOBAL_MEM_SIZE": 30491443200
+        }
+      ]
+    }
+  ]
+}

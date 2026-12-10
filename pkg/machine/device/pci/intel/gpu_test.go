@@ -11,6 +11,7 @@ var clinfoFiles = []string{
 	"../../../../../test_data/clinfo/intel-arc-a580.json",
 	"../../../../../test_data/clinfo/intel-arc-a580-inside-snap.json",
 	"../../../../../test_data/clinfo/intel-arc-b580.json",
+	"../../../../../test_data/clinfo/nvidia-rtx4050+intel-uhd.json",
 	"../../../../../test_data/clinfo/no-devices.json",
 }
 
@@ -154,3 +155,60 @@ func TestAdditionalProperties_Intel_GpuError(t *testing.T) {
 	}
 }
 
+// fakeHostWithClinfo returns a fake host that serves the given clinfo output.
+func fakeHostWithClinfo(t *testing.T, clinfoJson []byte) host.Host {
+	t.Helper()
+	dir := t.TempDir()
+	runDir := dir + "/run"
+	if err := os.MkdirAll(runDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(runDir+"/clinfo.json", clinfoJson, 0644); err != nil {
+		t.Fatal(err)
+	}
+	return host.Fake(dir)
+}
+
+// TestVRam_Intel_NotFirstPlatform verifies lookup when Intel is not the first OpenCL platform.
+func TestVRam_Intel_NotFirstPlatform(t *testing.T) {
+	clinfoJson, err := os.ReadFile("../../../../../test_data/clinfo/nvidia-rtx4050+intel-uhd.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := fakeHostWithClinfo(t, clinfoJson)
+
+	got, err := vRam(h, "0000:00:02.0")
+	if err != nil {
+		t.Fatalf("vRam() unexpected error: %v", err)
+	}
+	const want = uint64(30491443200)
+	if got != want {
+		t.Errorf("vRam() = %d, want %d", got, want)
+	}
+}
+
+// TestVRam_Intel_FirstPlatformNoOnlineDevices verifies that an empty platform is skipped.
+func TestVRam_Intel_FirstPlatformNoOnlineDevices(t *testing.T) {
+	h := fakeHostWithClinfo(t, []byte(`{"devices": [
+		{"online": []},
+		{"online": [{"CL_DEVICE_PCI_BUS_INFO_KHR": "PCI-E, 0000:00:02.0", "CL_DEVICE_GLOBAL_MEM_SIZE": 30491443200}]}
+	]}`))
+
+	got, err := vRam(h, "0000:00:02.0")
+	if err != nil {
+		t.Fatalf("vRam() unexpected error: %v", err)
+	}
+	const want = uint64(30491443200)
+	if got != want {
+		t.Errorf("vRam() = %d, want %d", got, want)
+	}
+}
+
+// TestVRam_Intel_NoOnlineDevices verifies an error when no platform has online devices.
+func TestVRam_Intel_NoOnlineDevices(t *testing.T) {
+	h := fakeHostWithClinfo(t, []byte(`{"devices": [{"online": []}, {"online": []}]}`))
+
+	if _, err := vRam(h, "0000:00:02.0"); err == nil {
+		t.Fatal("expected error when no platform has online devices, got nil")
+	}
+}
