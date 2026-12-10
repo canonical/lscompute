@@ -12,21 +12,22 @@ import (
 
 const clInfoTimeout = 10 * time.Second
 
-func gpuProperties(h host.Host, slot string) (map[string]any, error) {
-	properties := make(map[string]any)
+// GpuProperties are Intel-specific GPU properties.
+type GpuProperties struct {
+	// Vram is the total video memory in bytes, or 0 if unknown.
+	Vram uint64
+}
 
+func gpuProperties(h host.Host, slot string) (*GpuProperties, error) {
 	vRamVal, err := vRam(h, slot)
 	if err != nil {
 		return nil, fmt.Errorf("looking up vram: %w", err)
 	}
-	if vRamVal != nil {
-		properties["vram"] = *vRamVal
-	}
 
-	return properties, nil
+	return &GpuProperties{Vram: vRamVal}, nil
 }
 
-func vRam(h host.Host, slot string) (*uint64, error) {
+func vRam(h host.Host, slot string) (uint64, error) {
 	/*
 		For GPU vRAM information use clinfo. `clinfo --json` reports a field
 		`CL_DEVICE_GLOBAL_MEM_SIZE` which corresponds to the installed hardware's vRAM.
@@ -36,26 +37,25 @@ func vRam(h host.Host, slot string) (*uint64, error) {
 
 	data, err := h.RunCommand(ctx, "clinfo", nil, "--json")
 	if err != nil {
-		return nil, fmt.Errorf("executing clinfo: %w", err)
+		return 0, fmt.Errorf("executing clinfo: %w", err)
 	}
 
 	clinfo, err := parseClinfoJson(data)
 	if err != nil {
-		return nil, fmt.Errorf("parsing clinfo output: %w", err)
+		return 0, fmt.Errorf("parsing clinfo output: %w", err)
 	}
 	if len(clinfo.Devices) == 0 {
-		return nil, fmt.Errorf("clinfo: no devices found")
+		return 0, fmt.Errorf("clinfo: no devices found")
 	}
 	if len(clinfo.Devices[0].Online) == 0 {
-		return nil, fmt.Errorf("clinfo: no online devices found")
+		return 0, fmt.Errorf("clinfo: no online devices found")
 	}
 
-	var vramValue *uint64 = nil
+	var vramValue uint64
 	// Search for the device with a matching PCI address
 	for _, clInfoDevice := range clinfo.Devices[0].Online {
 		if strings.Contains(clInfoDevice.ClDevicePciBusInfoKhr, slot) {
-			vram := clInfoDevice.ClDeviceGlobalMemSize
-			vramValue = &vram
+			vramValue = clInfoDevice.ClDeviceGlobalMemSize
 		}
 	}
 	return vramValue, nil

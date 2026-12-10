@@ -45,25 +45,22 @@ func TestVRam_Intel(t *testing.T) {
 	if err != nil {
 		t.Fatalf("vRam() unexpected error: %v", err)
 	}
-	if got == nil {
-		t.Fatal("vRam() returned nil, expected non-nil")
-	}
 	// Expected: 8096681984 bytes as reported in the clinfo fixture.
 	const want = uint64(8096681984)
-	if *got != want {
-		t.Errorf("vRam() = %d, want %d", *got, want)
+	if got != want {
+		t.Errorf("vRam() = %d, want %d", got, want)
 	}
 }
 
 func TestVRam_Intel_NoMatch(t *testing.T) {
-	// A slot that doesn't appear in the clinfo output → nil, no error.
+	// A slot that doesn't appear in the clinfo output → 0, no error.
 	h := host.Fake(i5MachineRoot)
 	got, err := vRam(h, "9999:99:99.9")
 	if err != nil {
 		t.Fatalf("vRam() unexpected error: %v", err)
 	}
-	if got != nil {
-		t.Errorf("vRam() = %d, expected nil for unknown slot", *got)
+	if got != 0 {
+		t.Errorf("vRam() = %d, expected 0 for unknown slot", got)
 	}
 }
 
@@ -99,9 +96,8 @@ func TestGpuProperties_Intel(t *testing.T) {
 	if err != nil {
 		t.Fatalf("gpuProperties() unexpected error: %v", err)
 	}
-	vram, ok := props["vram"]
-	if !ok || vram == "" {
-		t.Errorf("expected 'vram' property, got props=%v", props)
+	if props.Vram == 0 {
+		t.Errorf("expected vram property, got props=%+v", props)
 	}
 }
 
@@ -137,15 +133,15 @@ func TestGpuProperties_Intel_Error(t *testing.T) {
 	}
 }
 
-// TestGpuProperties_Intel_NoMatch verifies that an unrecognised slot returns no vram property without error.
+// TestGpuProperties_Intel_NoMatch verifies that an unrecognised slot returns 0 vram without error.
 func TestGpuProperties_Intel_NoMatch(t *testing.T) {
 	h := host.Fake(i5MachineRoot)
 	props, err := gpuProperties(h, "9999:99:99.9")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if _, ok := props["vram"]; ok {
-		t.Error("expected no 'vram' key for unmatched slot, but key is present")
+	if props.Vram != 0 {
+		t.Errorf("expected 0 vram for unmatched slot, got %d", props.Vram)
 	}
 }
 

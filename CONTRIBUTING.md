@@ -35,9 +35,6 @@ type Device struct {
     Bus string
 
     // TODO: add bus-specific fields here
-
-    // Optional: vendor-specific key-value pairs
-    AdditionalProperties map[string]string
 }
 
 // Options holds <busType>-specific bus configuration.

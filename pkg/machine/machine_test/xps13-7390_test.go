@@ -4,6 +4,7 @@ import (
 	"github.com/canonical/lscompute/pkg/machine"
 	"github.com/canonical/lscompute/pkg/machine/cpu"
 	"github.com/canonical/lscompute/pkg/machine/device/pci"
+	"github.com/canonical/lscompute/pkg/machine/device/pci/intel"
 	"github.com/canonical/lscompute/pkg/machine/disk"
 	"github.com/canonical/lscompute/pkg/machine/memory"
 )
@@ -43,7 +44,7 @@ func init() {
 				SubvendorId:          new(uint16(0x1028)),
 				SubdeviceId:          new(uint16(0x962)),
 				FriendlyNames:        pci.FriendlyNames{VendorName: "Intel Corporation", DeviceName: "CometLake-U GT2 [UHD Graphics]", SubvendorName: "Dell"},
-				AdditionalProperties: map[string]any{"vram": uint64(14477950976)},
+				AdditionalProperties: &intel.GpuProperties{Vram: 14477950976},
 			},
 			{
 				Bus:           "pci",

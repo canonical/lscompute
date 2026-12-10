@@ -13,19 +13,19 @@ func TestParseVramAmount(t *testing.T) {
 	tests := []struct {
 		name      string
 		testInput string
-		expected  *uint64
+		expected  uint64
 		err       error
 		shouldErr bool
 	}{
 		{
 			name:      "converts MiB to bytes",
 			testInput: "4096 MiB",
-			expected:  &expected,
+			expected:  expected,
 		},
 		{
-			name:      "returns nil for unavailable VRAM",
+			name:      "returns 0 for unavailable VRAM",
 			testInput: "[N/A]",
-			expected:  nil,
+			expected:  0,
 		},
 		{
 			name:      "reports parsing errors",
@@ -46,17 +46,8 @@ func TestParseVramAmount(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if tt.expected == nil {
-				if got != nil {
-					t.Fatalf("expected nil, got %d", *got)
-				}
-				return
-			}
-			if got == nil {
-				t.Fatalf("expected non-nil result")
-			}
-			if *got != *tt.expected {
-				t.Fatalf("expected %d, got %d", *tt.expected, *got)
+			if got != tt.expected {
+				t.Fatalf("expected %d, got %d", tt.expected, got)
 			}
 		})
 	}
@@ -82,11 +73,8 @@ func TestParseVramAmount_KiBAndGiB(t *testing.T) {
 			if err != nil {
 				t.Fatalf("parseVramAmount(%q) error: %v", tc.input, err)
 			}
-			if got == nil {
-				t.Fatalf("parseVramAmount(%q) = nil, want %d", tc.input, tc.want)
-			}
-			if *got != tc.want {
-				t.Errorf("parseVramAmount(%q) = %d, want %d", tc.input, *got, tc.want)
+			if got != tc.want {
+				t.Errorf("parseVramAmount(%q) = %d, want %d", tc.input, got, tc.want)
 			}
 		})
 	}
@@ -98,13 +86,10 @@ func TestVRam_Nvidia(t *testing.T) {
 	if err != nil {
 		t.Fatalf("vRam() unexpected error: %v", err)
 	}
-	if got == nil {
-		t.Fatal("vRam() returned nil, expected non-nil")
-	}
 	// Fixture: "11264 MiB" → 11264 * 1024 * 1024 = 11811160064
 	const want = uint64(11264 * 1024 * 1024)
-	if *got != want {
-		t.Errorf("vRam() = %d, want %d", *got, want)
+	if got != want {
+		t.Errorf("vRam() = %d, want %d", got, want)
 	}
 }
 
@@ -162,14 +147,14 @@ func TestGpuProperties_Nvidia(t *testing.T) {
 	if err != nil {
 		t.Fatalf("gpuProperties() unexpected error: %v", err)
 	}
-	if v, ok := props["vram"]; !ok || v == "" {
-		t.Errorf("expected 'vram' property, got %v", props)
+	if props.Vram == 0 {
+		t.Errorf("expected vram property, got %+v", props)
 	}
-	if v, ok := props["compute-capability"]; !ok || v == "" {
-		t.Errorf("expected 'compute-capability' property, got %v", props)
+	if props.ComputeCapability == "" {
+		t.Errorf("expected compute capability property, got %+v", props)
 	}
-	if v, ok := props["nvidia-driver-version"]; !ok || v != "580.95.05" {
-		t.Errorf("expected 'nvidia-driver-version' property, got %v", props)
+	if props.DriverVersion != "580.95.05" {
+		t.Errorf("expected driver version 580.95.05, got %q", props.DriverVersion)
 	}
 }
 
@@ -205,8 +190,8 @@ func TestGpuProperties_Nvidia_VRamError(t *testing.T) {
 	}
 }
 
-// TestGpuProperties_Nvidia_NilVram verifies that a [N/A] vram response produces no "vram" property.
-func TestGpuProperties_Nvidia_NilVram(t *testing.T) {
+// TestGpuProperties_Nvidia_UnavailableVram verifies that a [N/A] vram response produces 0 Vram.
+func TestGpuProperties_Nvidia_UnavailableVram(t *testing.T) {
 	dir := t.TempDir()
 	slot := "0000:00:00.0"
 	smiDir := filepath.Join(dir, "run", "nvidia-smi", slot)
@@ -227,11 +212,11 @@ func TestGpuProperties_Nvidia_NilVram(t *testing.T) {
 	if err != nil {
 		t.Fatalf("gpuProperties() unexpected error: %v", err)
 	}
-	if val, ok := props["vram"]; !ok || val != nil {
-		t.Errorf("expected 'vram' key present and nil when vram is [N/A], got %v (present=%v)", val, ok)
+	if props.Vram != 0 {
+		t.Errorf("expected 0 vram when vram is [N/A], got %d", props.Vram)
 	}
-	if v, ok := props["compute-capability"]; !ok || v != "6.1" {
-		t.Errorf("expected compute-capability=6.1, got %q (ok=%v)", v, ok)
+	if props.ComputeCapability != "6.1" {
+		t.Errorf("expected compute capability 6.1, got %q", props.ComputeCapability)
 	}
 }
 

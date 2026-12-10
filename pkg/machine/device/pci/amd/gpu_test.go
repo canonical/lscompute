@@ -34,11 +34,8 @@ func TestVRam(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if got == nil {
-				t.Fatalf("expected non-nil vram value")
-			}
-			if *got != tt.expected {
-				t.Fatalf("expected %d, got %d", tt.expected, *got)
+			if got != tt.expected {
+				t.Fatalf("expected %d, got %d", tt.expected, got)
 			}
 		})
 	}
@@ -132,8 +129,11 @@ func TestGpuProperties(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if v, ok := props["vram"]; !ok || v == "" {
+			if props.Vram == 0 {
 				t.Fatalf("expected vram property")
+			}
+			if props.Microarchitecture == "" {
+				t.Fatalf("expected microarchitecture property")
 			}
 		})
 	}
