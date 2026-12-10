@@ -81,6 +81,16 @@ func machineInfoForExamples() *machine.Machine {
 				},
 			},
 			{
+				Bus:       pci.BusName,
+				BusNumber: 0x1,
+				DeviceId:  0x2E12,
+				AdditionalProperties: &nvidia.GpuProperties{
+					Vram:              0, // [N/A] from nvidia-smi on DGX Spark
+					ComputeCapability: "12.1",
+					DriverVersion:     "615.71.09",
+				},
+			},
+			{
 				Bus:         pci.BusName,
 				Slot:        "0000:03:00.0",
 				BusNumber:   0x3,
@@ -247,6 +257,15 @@ func Example_marshalJson() {
 	//     },
 	//     {
 	//       "bus": "pci",
+	//       "bus-number": "0x1",
+	//       "device-id": "0x2E12",
+	//       "additional-properties": {
+	//         "compute-capability": "12.1",
+	//         "nvidia-driver-version": "615.71.09"
+	//       }
+	//     },
+	//     {
+	//       "bus": "pci",
 	//       "slot": "0000:03:00.0",
 	//       "bus-number": "0x3",
 	//       "device-class": "0x300",
@@ -332,6 +351,13 @@ func Example_marshalPlain() {
 	//       vram: 11.0G
 	//       compute-capability: "6.1"
 	//       nvidia-driver-version: 580.95.05
+	//   - bus: pci
+	//     bus-number: "0x1"
+	//     device-id: "0x2E12"
+	//     additional-properties:
+	//       vram: 0B
+	//       compute-capability: "12.1"
+	//       nvidia-driver-version: 615.71.09
 	//   - bus: pci
 	//     slot: "0000:03:00.0"
 	//     bus-number: "0x3"
