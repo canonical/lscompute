@@ -262,7 +262,7 @@ func Example_marshalJson() {
 	//       "additional-properties": {
 	//         "vram": 11811160064,
 	//         "compute-capability": "6.1",
-	//         "nvidia-driver-version": "580.95.05"
+	//         "driver-version": "580.95.05"
 	//       }
 	//     },
 	//     {
@@ -271,7 +271,7 @@ func Example_marshalJson() {
 	//       "device-id": "0x2E12",
 	//       "additional-properties": {
 	//         "compute-capability": "12.1",
-	//         "nvidia-driver-version": "615.71.09"
+	//         "driver-version": "615.71.09"
 	//       }
 	//     },
 	//     {
@@ -363,13 +363,13 @@ func Example_marshalPlain() {
 	//     additional-properties:
 	//       vram: 11.0G
 	//       compute-capability: "6.1"
-	//       nvidia-driver-version: 580.95.05
+	//       driver-version: 580.95.05
 	//   - bus: pci
 	//     bus-number: "0x1"
 	//     device-id: "0x2E12"
 	//     additional-properties:
 	//       compute-capability: "12.1"
-	//       nvidia-driver-version: 615.71.09
+	//       driver-version: 615.71.09
 	//   - bus: pci
 	//     slot: "0000:03:00.0"
 	//     bus-number: "0x3"
