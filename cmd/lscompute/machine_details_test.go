@@ -65,6 +65,11 @@ func machineInfoForExamples() *machine.Machine {
 					Vram: 14477950976,
 				},
 			},
+			{ // no additional properties (missing clinfo)
+				Bus:       pci.BusName,
+				BusNumber: 0x4,
+				VendorId:  pci.VendorIntel,
+			},
 			{
 				Bus:         pci.BusName,
 				Slot:        "0000:01:00.0",
@@ -242,6 +247,11 @@ func Example_marshalJson() {
 	//     },
 	//     {
 	//       "bus": "pci",
+	//       "bus-number": "0x4",
+	//       "vendor-id": "0x8086"
+	//     },
+	//     {
+	//       "bus": "pci",
 	//       "slot": "0000:01:00.0",
 	//       "bus-number": "0x1",
 	//       "device-class": "0x300",
@@ -339,6 +349,9 @@ func Example_marshalPlain() {
 	//     subdevice-id: "0x962"
 	//     additional-properties:
 	//       vram: 13.5G
+	//   - bus: pci
+	//     bus-number: "0x4"
+	//     vendor-id: "0x8086"
 	//   - bus: pci
 	//     slot: "0000:01:00.0"
 	//     bus-number: "0x1"

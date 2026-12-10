@@ -316,6 +316,11 @@ func newPciAdditionalDeviceProperties(props any) *PciAdditionalDeviceProperties 
 		return nil
 	}
 
+	// If no additional properties were set, return nil to omit serialization
+	if ap == (PciAdditionalDeviceProperties{}) {
+		return nil
+	}
+
 	return &ap
 }
 
