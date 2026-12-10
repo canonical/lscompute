@@ -44,7 +44,7 @@ func init() {
 				SubvendorId:          new(uint16(0x1028)),
 				SubdeviceId:          new(uint16(0x962)),
 				FriendlyNames:        pci.FriendlyNames{VendorName: "Intel Corporation", DeviceName: "CometLake-U GT2 [UHD Graphics]", SubvendorName: "Dell"},
-				AdditionalProperties: &intel.GpuProperties{Vram: new(uint64(14477950976))},
+				AdditionalProperties: &intel.GpuProperties{Vram: 14477950976},
 			},
 			{
 				Bus:           "pci",

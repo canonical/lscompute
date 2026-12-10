@@ -62,7 +62,7 @@ func machineInfoForExamples() *machine.Machine {
 				SubvendorId: new(uint16(0x1028)),
 				SubdeviceId: new(uint16(0x962)),
 				AdditionalProperties: &intel.GpuProperties{
-					Vram: new(uint64(14477950976)),
+					Vram: 14477950976,
 				},
 			},
 			{
@@ -75,7 +75,7 @@ func machineInfoForExamples() *machine.Machine {
 				SubvendorId: new(uint16(0x10DE)),
 				SubdeviceId: new(uint16(0x1B06)),
 				AdditionalProperties: &nvidia.GpuProperties{
-					Vram:              new(uint64(11811160064)),
+					Vram:              11811160064,
 					ComputeCapability: "6.1",
 					DriverVersion:     "580.95.05",
 				},
@@ -90,7 +90,7 @@ func machineInfoForExamples() *machine.Machine {
 				SubvendorId: new(uint16(0x103C)),
 				SubdeviceId: new(uint16(0x89C6)),
 				AdditionalProperties: &amd.GpuProperties{
-					Vram:              new(uint64(8573157376)),
+					Vram:              8573157376,
 					Microarchitecture: "gfx1032",
 				},
 			},

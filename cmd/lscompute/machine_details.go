@@ -302,23 +302,18 @@ func FormatBytes(b uint64) string {
 func newPciAdditionalDeviceProperties(props any) *PciAdditionalDeviceProperties {
 	var ap PciAdditionalDeviceProperties
 
-	var vram *uint64
 	switch p := props.(type) {
 	case *intel.GpuProperties:
-		vram = p.Vram
+		ap.Vram = p.Vram
 	case *amd.GpuProperties:
-		vram = p.Vram
+		ap.Vram = p.Vram
 		ap.Microarchitecture = p.Microarchitecture
 	case *nvidia.GpuProperties:
-		vram = p.Vram
+		ap.Vram = p.Vram
 		ap.ComputeCapability = p.ComputeCapability
 		ap.NvidiaDriverVersion = p.DriverVersion
 	default:
 		return nil
-	}
-
-	if vram != nil {
-		ap.Vram = *vram
 	}
 
 	return &ap

@@ -200,7 +200,7 @@ func init() {
 				DeviceId:             0x1B06,
 				SubvendorId:          new(uint16(0x10DE)),
 				SubdeviceId:          new(uint16(0x1B06)),
-				AdditionalProperties: &nvidia.GpuProperties{Vram: new(uint64(11811160064)), ComputeCapability: "6.1", DriverVersion: "580.95.05"},
+				AdditionalProperties: &nvidia.GpuProperties{Vram: 11811160064, ComputeCapability: "6.1", DriverVersion: "580.95.05"},
 			},
 			{
 				Bus:         "pci",

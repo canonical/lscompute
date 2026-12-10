@@ -45,7 +45,7 @@ func init() {
 				SubvendorId:          new(uint16(0x1028)),
 				SubdeviceId:          new(uint16(0xCC9)),
 				FriendlyNames:        pci.FriendlyNames{VendorName: "Intel Corporation", DeviceName: "Lunar Lake [Intel Arc Graphics 130V / 140V]", SubvendorName: "Dell"},
-				AdditionalProperties: &intel.GpuProperties{Vram: new(uint64(30221971456))},
+				AdditionalProperties: &intel.GpuProperties{Vram: 30221971456},
 			},
 			{
 				Bus:           "pci",

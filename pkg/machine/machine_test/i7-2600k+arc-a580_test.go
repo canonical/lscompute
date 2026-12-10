@@ -203,7 +203,7 @@ func init() {
 				DeviceId:             0x56A2,
 				SubvendorId:          new(uint16(0x1849)),
 				SubdeviceId:          new(uint16(0x6003)),
-				AdditionalProperties: &intel.GpuProperties{Vram: new(uint64(8096681984))},
+				AdditionalProperties: &intel.GpuProperties{Vram: 8096681984},
 			},
 			{
 				Bus:         "pci",

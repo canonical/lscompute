@@ -12,8 +12,8 @@ import (
 
 // GpuProperties are AMD-specific GPU properties.
 type GpuProperties struct {
-	// Vram is the total video memory in bytes, or nil if unknown.
-	Vram *uint64
+	// Vram is the total video memory in bytes, or 0 if unknown.
+	Vram uint64
 	// Microarchitecture is the gfx target, e.g. "gfx1032".
 	Microarchitecture string
 }
@@ -35,21 +35,21 @@ func gpuProperties(h host.Host, slot string) (*GpuProperties, error) {
 	return properties, nil
 }
 
-func vRam(h host.Host, slot string) (*uint64, error) {
+func vRam(h host.Host, slot string) (uint64, error) {
 	/*
 		AMD vram is listed under /sys/bus/pci/devices/${pci_slot}/mem_info_vram_total
 	*/
 	path := filepath.Join("sys/bus/pci/devices", slot, "mem_info_vram_total")
 	data, err := fs.ReadFile(h.FS(), path)
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
 	dataStr := strings.TrimSpace(string(data))
 	vram, err := strconv.ParseUint(dataStr, 10, 64)
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
-	return &vram, nil
+	return vram, nil
 }
 
 func gfxArchitecture(h host.Host, slot string) (string, error) {

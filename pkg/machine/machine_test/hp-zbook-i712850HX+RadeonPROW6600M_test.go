@@ -342,7 +342,7 @@ func init() {
 				DeviceId:             0x73E1,
 				SubvendorId:          new(uint16(0x103C)),
 				SubdeviceId:          new(uint16(0x89C6)),
-				AdditionalProperties: &amd.GpuProperties{Vram: new(uint64(8573157376)), Microarchitecture: "gfx1032"},
+				AdditionalProperties: &amd.GpuProperties{Vram: 8573157376, Microarchitecture: "gfx1032"},
 			},
 			{
 				Bus:         "pci",
