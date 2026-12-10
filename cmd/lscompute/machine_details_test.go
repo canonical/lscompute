@@ -368,7 +368,6 @@ func Example_marshalPlain() {
 	//     bus-number: "0x1"
 	//     device-id: "0x2E12"
 	//     additional-properties:
-	//       vram: 0B
 	//       compute-capability: "12.1"
 	//       nvidia-driver-version: 615.71.09
 	//   - bus: pci

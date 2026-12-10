@@ -129,6 +129,10 @@ type PciAdditionalDeviceProperties struct {
 }
 
 func (a PciAdditionalDeviceProperties) MarshalYAML() (any, error) {
+	var vram string
+	if a.Vram != 0 {
+		vram = FormatBytes(a.Vram)
+	}
 	return struct {
 		Microarchitecture   string `yaml:"microarchitecture,omitempty"`
 		Vram                string `yaml:"vram,omitempty"`
@@ -136,7 +140,7 @@ func (a PciAdditionalDeviceProperties) MarshalYAML() (any, error) {
 		NvidiaDriverVersion string `yaml:"nvidia-driver-version,omitempty"`
 	}{
 		Microarchitecture:   a.Microarchitecture,
-		Vram:                FormatBytes(a.Vram),
+		Vram:                vram,
 		ComputeCapability:   a.ComputeCapability,
 		NvidiaDriverVersion: a.NvidiaDriverVersion,
 	}, nil
