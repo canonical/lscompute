@@ -122,10 +122,10 @@ type ApusysDeviceDetails struct {
 }
 
 type PciAdditionalDeviceProperties struct {
-	Microarchitecture   string `json:"microarchitecture,omitempty" yaml:"microarchitecture,omitempty"`
-	Vram                uint64 `json:"vram,omitempty" yaml:"vram,omitempty"`
-	ComputeCapability   string `json:"compute-capability,omitempty" yaml:"compute-capability,omitempty"`
-	NvidiaDriverVersion string `json:"nvidia-driver-version,omitempty" yaml:"nvidia-driver-version,omitempty"`
+	Microarchitecture string `json:"microarchitecture,omitempty" yaml:"microarchitecture,omitempty"`
+	Vram              uint64 `json:"vram,omitempty" yaml:"vram,omitempty"`
+	ComputeCapability string `json:"compute-capability,omitempty" yaml:"compute-capability,omitempty"`
+	DriverVersion     string `json:"driver-version,omitempty" yaml:"driver-version,omitempty"`
 }
 
 func (a PciAdditionalDeviceProperties) MarshalYAML() (any, error) {
@@ -134,15 +134,15 @@ func (a PciAdditionalDeviceProperties) MarshalYAML() (any, error) {
 		vram = FormatBytes(a.Vram)
 	}
 	return struct {
-		Microarchitecture   string `yaml:"microarchitecture,omitempty"`
-		Vram                string `yaml:"vram,omitempty"`
-		ComputeCapability   string `yaml:"compute-capability,omitempty"`
-		NvidiaDriverVersion string `yaml:"nvidia-driver-version,omitempty"`
+		Microarchitecture string `yaml:"microarchitecture,omitempty"`
+		Vram              string `yaml:"vram,omitempty"`
+		ComputeCapability string `yaml:"compute-capability,omitempty"`
+		DriverVersion     string `yaml:"driver-version,omitempty"`
 	}{
-		Microarchitecture:   a.Microarchitecture,
-		Vram:                vram,
-		ComputeCapability:   a.ComputeCapability,
-		NvidiaDriverVersion: a.NvidiaDriverVersion,
+		Microarchitecture: a.Microarchitecture,
+		Vram:              vram,
+		ComputeCapability: a.ComputeCapability,
+		DriverVersion:     a.DriverVersion,
 	}, nil
 }
 
@@ -315,7 +315,7 @@ func newPciAdditionalDeviceProperties(props any) *PciAdditionalDeviceProperties 
 	case *nvidia.GpuProperties:
 		ap.Vram = p.Vram
 		ap.ComputeCapability = p.ComputeCapability
-		ap.NvidiaDriverVersion = p.DriverVersion
+		ap.DriverVersion = p.DriverVersion
 	default:
 		return nil
 	}
