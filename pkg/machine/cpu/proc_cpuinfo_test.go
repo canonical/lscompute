@@ -237,7 +237,7 @@ func TestParseProcCpuInfo_Dispatch(t *testing.T) {
 	})
 
 	t.Run("unknown architecture returns error", func(t *testing.T) {
-		_, err := parseProcCpuInfo("processor\t: 0\n", "s390x")
+		_, err := parseProcCpuInfo("processor\t: 0\n", "mips64")
 		if err == nil {
 			t.Fatal("expected error for unsupported architecture, got nil")
 		}
