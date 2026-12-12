@@ -19,6 +19,20 @@ import (
 	"go.yaml.in/yaml/v4"
 )
 
+func TestBuildMachineDetailsUnsupportedAdditionalProperties(t *testing.T) {
+	info := &machine.Machine{
+		PCIDevices: []pci.Device{{
+			Bus:                  pci.BusName,
+			Slot:                 "0000:01:00.0",
+			AdditionalProperties: struct{}{},
+		}},
+	}
+
+	if _, err := buildMachineDetails(info); err == nil {
+		t.Fatal("buildMachineDetails() expected error for unsupported additional properties type")
+	}
+}
+
 func machineInfoForExamples() *machine.Machine {
 	return &machine.Machine{
 		CPUs: []cpu.CPU{{
@@ -146,7 +160,11 @@ func TestNewMachineDetailsIncludesAPUSYS(t *testing.T) {
 		},
 	}
 
-	data, err := NewMachineDetails(info).Marshal(FormatJSON)
+	details, err := buildMachineDetails(info)
+	if err != nil {
+		t.Fatalf("buildMachineDetails() error: %v", err)
+	}
+	data, err := details.Marshal(FormatJSON)
 	if err != nil {
 		t.Fatalf("Marshal() error: %v", err)
 	}
@@ -185,7 +203,12 @@ func TestNewMachineDetailsIncludesAPUSYS(t *testing.T) {
 
 func Example_marshalJson() {
 	machineInfo := machineInfoForExamples()
-	testOutput, err := NewMachineDetails(machineInfo).Marshal(FormatJSON)
+	details, err := buildMachineDetails(machineInfo)
+	if err != nil {
+		fmt.Printf("buildMachineDetails() failed: %v", err)
+		return
+	}
+	testOutput, err := details.Marshal(FormatJSON)
 	if err != nil {
 		fmt.Printf("Marshal() failed: %v", err)
 		return
@@ -308,7 +331,12 @@ func Example_marshalJson() {
 
 func Example_marshalPlain() {
 	machineInfo := machineInfoForExamples()
-	testOutput, err := NewMachineDetails(machineInfo).Marshal(FormatPlain)
+	details, err := buildMachineDetails(machineInfo)
+	if err != nil {
+		fmt.Printf("buildMachineDetails() failed: %v", err)
+		return
+	}
+	testOutput, err := details.Marshal(FormatPlain)
 	if err != nil {
 		fmt.Printf("Marshal() failed: %v", err)
 		return
@@ -560,7 +588,12 @@ func Example_marshalPlain_arm64() {
 			Features:      []string{"fp", "asimd"},
 		}},
 	}
-	output, err := NewMachineDetails(info).Marshal(FormatPlain)
+	details, err := buildMachineDetails(info)
+	if err != nil {
+		fmt.Printf("buildMachineDetails() failed: %v", err)
+		return
+	}
+	output, err := details.Marshal(FormatPlain)
 	if err != nil {
 		fmt.Printf("Marshal() failed: %v", err)
 		return

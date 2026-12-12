@@ -146,9 +146,9 @@ func (a PciAdditionalDeviceProperties) MarshalYAML() (any, error) {
 	}, nil
 }
 
-func NewMachineDetails(info *machine.Machine) *MachineDetails {
+func buildMachineDetails(info *machine.Machine) (*MachineDetails, error) {
 	if info == nil {
-		return nil
+		return nil, nil
 	}
 
 	v := &MachineDetails{
@@ -172,6 +172,12 @@ func NewMachineDetails(info *machine.Machine) *MachineDetails {
 		if d.SubdeviceId != nil {
 			subdeviceId = *d.SubdeviceId
 		}
+
+		additionalProperties, err := buildPciAdditionalDeviceProperties(d.AdditionalProperties)
+		if err != nil {
+			return nil, fmt.Errorf("building additional properties for PCI device %s:%s: %w", d.Bus, d.Slot, err)
+		}
+
 		v.Devices = append(v.Devices, PciDeviceDetails{
 			Bus:                  d.Bus,
 			Slot:                 d.Slot,
@@ -186,7 +192,7 @@ func NewMachineDetails(info *machine.Machine) *MachineDetails {
 			DeviceName:           d.DeviceName,
 			SubvendorName:        d.SubvendorName,
 			SubdeviceName:        d.SubdeviceName,
-			AdditionalProperties: newPciAdditionalDeviceProperties(d.AdditionalProperties),
+			AdditionalProperties: additionalProperties,
 		})
 	}
 
@@ -250,7 +256,7 @@ func NewMachineDetails(info *machine.Machine) *MachineDetails {
 		}
 	}
 
-	return v
+	return v, nil
 }
 
 func (m *MachineDetails) Marshal(f string) ([]byte, error) {
@@ -303,8 +309,12 @@ func FormatBytes(b uint64) string {
 	}
 }
 
-func newPciAdditionalDeviceProperties(props any) *PciAdditionalDeviceProperties {
+func buildPciAdditionalDeviceProperties(props any) (*PciAdditionalDeviceProperties, error) {
 	var ap PciAdditionalDeviceProperties
+
+	if props == nil {
+		return nil, nil
+	}
 
 	switch p := props.(type) {
 	case *intel.GpuProperties:
@@ -317,15 +327,15 @@ func newPciAdditionalDeviceProperties(props any) *PciAdditionalDeviceProperties 
 		ap.ComputeCapability = p.ComputeCapability
 		ap.DriverVersion = p.DriverVersion
 	default:
-		return nil
+		return nil, fmt.Errorf("unsupported type: %T", props)
 	}
 
 	// If no additional properties were set, return nil to omit serialization
 	if ap == (PciAdditionalDeviceProperties{}) {
-		return nil
+		return nil, nil
 	}
 
-	return &ap
+	return &ap, nil
 }
 
 // HexInt Custom type to handle hex values

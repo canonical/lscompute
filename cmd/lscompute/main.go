@@ -30,7 +30,10 @@ func main() {
 		log.Printf("Warning: %s", warning)
 	}
 
-	machineDetails := NewMachineDetails(output)
+	machineDetails, err := buildMachineDetails(output)
+	if err != nil {
+		log.Fatalf("Error: %s", err)
+	}
 	b, err := machineDetails.Marshal(*format)
 	if err != nil {
 		log.Fatalf("Error: %s", err)
