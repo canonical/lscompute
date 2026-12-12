@@ -14,6 +14,9 @@ type CPU struct {
 
 	// riscv64
 	Isa []string
+
+	// s390x (also uses ManufacturerId and Features)
+	MachineType string
 }
 
 // procCpuInfo contains general information about a system CPU found in /proc/cpuinfo.

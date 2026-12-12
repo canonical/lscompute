@@ -133,6 +133,27 @@ func TestInfoFromRawData_Riscv64(t *testing.T) {
 	}
 }
 
+// TestInfoFromRawData_S390x verifies infoFromRawData parses s390x data correctly.
+// Identical cpus are expected to be collapsed into a single entry.
+func TestInfoFromRawData_S390x(t *testing.T) {
+	cpus, err := infoFromRawData(s390xCpuInfoFixture, "s390x")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(cpus) != 1 {
+		t.Fatalf("expected 1 CPU, got %d", len(cpus))
+	}
+	if cpus[0].Architecture != S390x {
+		t.Errorf("Architecture = %q, want %q", cpus[0].Architecture, S390x)
+	}
+	if cpus[0].ManufacturerId != "IBM/S390" {
+		t.Errorf("ManufacturerId = %q, want %q", cpus[0].ManufacturerId, "IBM/S390")
+	}
+	if cpus[0].MachineType != "8561" {
+		t.Errorf("MachineType = %q, want %q", cpus[0].MachineType, "8561")
+	}
+}
+
 // TestInfoFromRawData_EmptyCpuInfo verifies infoFromRawData fail-fast behavior
 // when proc/cpuinfo content has no CPU entries.
 func TestInfoFromRawData_EmptyCpuInfo(t *testing.T) {
@@ -253,5 +274,34 @@ func TestCpuInfoFromProc_Riscv64(t *testing.T) {
 	}
 	if result[0].Architecture != Riscv64 {
 		t.Errorf("Architecture = %q, want %q", result[0].Architecture, Riscv64)
+	}
+}
+
+// TestCpuInfoFromProc_S390x spot-checks the s390x field mapping.
+func TestCpuInfoFromProc_S390x(t *testing.T) {
+	pci := procCpuInfo{
+		Architecture:   S390x,
+		ManufacturerId: "IBM/S390",
+		MachineType:    "8561",
+		Features:       []string{"zarch", "vx"},
+	}
+	result, err := cpuInfoFromProc([]procCpuInfo{pci})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(result) != 1 {
+		t.Fatalf("expected 1 result, got %d", len(result))
+	}
+	if result[0].Architecture != S390x {
+		t.Errorf("Architecture = %q, want %q", result[0].Architecture, S390x)
+	}
+	if result[0].ManufacturerId != "IBM/S390" {
+		t.Errorf("ManufacturerId = %q, want %q", result[0].ManufacturerId, "IBM/S390")
+	}
+	if result[0].MachineType != "8561" {
+		t.Errorf("MachineType = %q, want %q", result[0].MachineType, "8561")
+	}
+	if len(result[0].Features) != 2 {
+		t.Errorf("Features len = %d, want 2", len(result[0].Features))
 	}
 }

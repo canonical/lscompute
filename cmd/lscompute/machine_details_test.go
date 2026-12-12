@@ -574,6 +574,29 @@ func Example_marshalPlain_arm64() {
 	//     features: [fp, asimd]
 }
 
+func Example_marshalPlain_s390x() {
+	info := &machine.Machine{
+		CPUs: []cpu.CPU{{
+			Architecture:   "s390x",
+			ManufacturerId: "IBM/S390",
+			MachineType:    "8561",
+			Features:       []string{"zarch", "vx"},
+		}},
+	}
+	output, err := NewMachineDetails(info).Marshal(FormatPlain)
+	if err != nil {
+		fmt.Printf("Marshal() failed: %v", err)
+		return
+	}
+	fmt.Println(string(output))
+	// Output:
+	// cpus:
+	//   - architecture: s390x
+	//     manufacturer-id: IBM/S390
+	//     features: [zarch, vx]
+	//     machine-type: "8561"
+}
+
 func TestFormatBytes(t *testing.T) {
 	tests := []struct {
 		input    uint64
