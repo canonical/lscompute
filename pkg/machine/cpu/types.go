@@ -38,4 +38,7 @@ type procCpuInfo struct {
 
 	// riscv64
 	Isa []string // underscore separated strings
+
+	// s390x (also uses ManufacturerId and Features)
+	MachineType string // %04X
 }

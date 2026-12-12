@@ -2,6 +2,7 @@ package cpu
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -27,6 +28,13 @@ func parseProcCpuInfo(cpuInfoString string, architecture string) ([]procCpuInfo,
 		cpuInfo, err := parseProcCpuInfoRiscv64(cpuInfoString)
 		if err != nil {
 			return nil, fmt.Errorf("riscv64: %w", err)
+		}
+		return cpuInfo, nil
+
+	case S390x:
+		cpuInfo, err := parseProcCpuInfoS390x(cpuInfoString)
+		if err != nil {
+			return nil, fmt.Errorf("s390x: %w", err)
 		}
 		return cpuInfo, nil
 
@@ -243,6 +251,72 @@ func parseProcCpuInfoRiscv64(cpuInfoString string) ([]procCpuInfo, error) {
 			parsedCpus[cpuIndex].Isa = append(parsedCpus[cpuIndex].Isa, flags...)
 
 		}
+	}
+
+	return parsedCpus, nil
+}
+
+func parseProcCpuInfoS390x(cpuInfoString string) ([]procCpuInfo, error) {
+	var parsedCpus []procCpuInfo
+
+	// Summary fields are printed once, before the per-cpu blocks, and apply to all cpus
+	var manufacturerId string
+	var features []string
+
+	lines := strings.Split(cpuInfoString, "\n")
+	cpuIndex := -1
+
+	for _, line := range lines {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+
+		fields := strings.SplitN(line, ":", 2)
+		if len(fields) != 2 {
+			return nil, fmt.Errorf("malformed cpuinfo line: %q", line)
+		}
+		key := strings.TrimSpace(fields[0]) // remove \t between key and colon
+		value := strings.TrimSpace(fields[1])
+
+		// New cpu block
+		if key == "cpu number" {
+			newCpu := procCpuInfo{}
+			newCpu.Architecture = S390x
+			parsedCpus = append(parsedCpus, newCpu)
+			cpuIndex = len(parsedCpus) - 1
+		}
+
+		switch key {
+
+		// Formatting strings above the following cases are from https://github.com/torvalds/linux/blob/master/arch/s390/kernel/processor.c
+		// "vendor_id       : IBM/S390\n"
+		case "vendor_id":
+			manufacturerId = value
+
+		// "features\t: "+"%s "
+		case "features":
+			features = strings.Fields(value)
+
+		// "\ncpu number      : %ld\n"
+		case "cpu number":
+			processorIndex, err := strconv.ParseInt(value, 10, 64)
+			if err != nil {
+				return nil, err
+			}
+			parsedCpus[cpuIndex].Processor = processorIndex
+
+		// "machine         : %04X\n"
+		case "machine":
+			if cpuIndex < 0 {
+				return nil, fmt.Errorf("field %q encountered before first cpu number", key)
+			}
+			parsedCpus[cpuIndex].MachineType = value
+		}
+	}
+
+	for i := range parsedCpus {
+		parsedCpus[i].ManufacturerId = manufacturerId
+		parsedCpus[i].Features = slices.Clone(features)
 	}
 
 	return parsedCpus, nil
