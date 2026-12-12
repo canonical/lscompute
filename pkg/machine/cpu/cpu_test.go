@@ -10,6 +10,7 @@ import (
 const xps13MachineRoot = "../../../test_data/machines/xps13-9350/machine-root"
 const rpiMachineRoot = "../../../test_data/machines/raspberry-pi-5/machine-root"
 const p550MachineRoot = "../../../test_data/machines/sifive-p550-premier/machine-root"
+const z15MachineRoot = "../../../test_data/machines/ibm-z15-lpar/machine-root"
 func machineHost(t *testing.T, root string) host.Host {
 	t.Helper()
 	abs, err := filepath.Abs(root)
@@ -69,6 +70,29 @@ func TestInfo_Riscv64(t *testing.T) {
 	for _, c := range cpus {
 		if c.Architecture != Riscv64 {
 			t.Errorf("Architecture = %q, want %q", c.Architecture, Riscv64)
+		}
+	}
+}
+
+// TestInfo_S390x exercises the full Info() pipeline on an s390x machine fixture.
+func TestInfo_S390x(t *testing.T) {
+	h := machineHost(t, z15MachineRoot)
+	cpus, err := Info(h)
+	if err != nil {
+		t.Fatalf("Info() error: %v", err)
+	}
+	if len(cpus) == 0 {
+		t.Fatal("expected at least one CPU, got none")
+	}
+	for _, c := range cpus {
+		if c.Architecture != S390x {
+			t.Errorf("Architecture = %q, want %q", c.Architecture, S390x)
+		}
+		if c.ManufacturerId == "" {
+			t.Errorf("ManufacturerId is empty for s390x CPU")
+		}
+		if c.MachineType == "" {
+			t.Errorf("MachineType is empty for s390x CPU")
 		}
 	}
 }
