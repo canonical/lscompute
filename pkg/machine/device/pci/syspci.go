@@ -1,6 +1,7 @@
 package pci
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"path/filepath"
@@ -15,6 +16,9 @@ const pciDevicesDir = "sys/bus/pci/devices" // io/fs path (no leading slash)
 func readSysPci(h host.Host) ([]Device, []string, error) {
 	entries, err := fs.ReadDir(h.FS(), pciDevicesDir)
 	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, nil, nil
+		}
 		return nil, nil, fmt.Errorf("reading %s: %w", pciDevicesDir, err)
 	}
 

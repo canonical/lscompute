@@ -105,7 +105,7 @@ func (h fakeHost) DirStat(path string) (*DirStat, error) {
 }
 
 func (h *fakeHost) statfs(path string, buf *unix.Statfs_t) (err error) {
-	buf.Bsize = int64(1024) // block size in bytes
+	buf.Bsize = 1024 // block size in bytes
 	switch path {
 	case FakeHostRoot:
 		buf.Blocks = 100 * 1024 * uint64(buf.Bsize) // 100 GiB

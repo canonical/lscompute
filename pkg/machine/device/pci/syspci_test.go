@@ -271,4 +271,20 @@ func TestReadSysPci(t *testing.T) {
 			t.Errorf("expected 1 valid device, got %d", len(devices))
 		}
 	})
+
+	t.Run("missing devices directory returns no devices and no error", func(t *testing.T) {
+		dir := t.TempDir() // empty — no sys/ subtree at all
+		h := host.Fake(dir)
+
+		devices, warnings, err := readSysPci(h)
+		if err != nil {
+			t.Fatalf("expected no error for missing dir, got: %v", err)
+		}
+		if len(warnings) != 0 {
+			t.Errorf("expected no warnings, got: %v", warnings)
+		}
+		if len(devices) != 0 {
+			t.Errorf("expected no devices, got %d", len(devices))
+		}
+	})
 }

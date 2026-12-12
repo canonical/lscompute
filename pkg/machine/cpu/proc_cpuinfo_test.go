@@ -1,6 +1,7 @@
 package cpu
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -53,6 +54,36 @@ mmu		: sv48
 mvendorid	: 0x489
 marchid		: 0x8000000000000008
 mimpid		: 0x6220425
+`
+
+// Minimal two-core s390x /proc/cpuinfo fixture (IBM z15 LPAR style).
+const s390xCpuInfoFixture = `vendor_id       : IBM/S390
+# processors    : 2
+bogomips per cpu: 3241.00
+max thread id   : 1
+features	: esan3 zarch stfle msa ldisp eimm dfp edat etf3eh highgprs te vx vxd vxe gs vxe2 vxp sort dflt pcimio sie 
+facilities      : 0 1 2 3 4 6 7 8 9 10
+cache0          : level=1 type=Data scope=Private size=128K line_size=256 associativity=8
+processor 0: version = 00,  identification = 000000,  machine = 8561
+processor 1: version = 00,  identification = 000000,  machine = 8561
+
+cpu number      : 0
+physical id     : 1
+core id         : 0
+version         : 00
+identification  : 000000
+machine         : 8561
+cpu MHz dynamic : 5200
+cpu MHz static  : 5200
+
+cpu number      : 1
+physical id     : 1
+core id         : 0
+version         : 00
+identification  : 000000
+machine         : 8561
+cpu MHz dynamic : 5200
+cpu MHz static  : 5200
 `
 
 func TestParseProcCpuInfoAmd64(t *testing.T) {
@@ -196,6 +227,99 @@ func TestParseProcCpuInfoArm64(t *testing.T) {
 	}
 }
 
+func TestParseProcCpuInfoS390x(t *testing.T) {
+	tests := []struct {
+		name               string
+		input              string
+		wantCount          int
+		wantManufacturerId string
+		wantMachineType    string
+		wantFeatures       []string
+	}{
+		{
+			name:               "two cores z15 lpar style",
+			input:              s390xCpuInfoFixture,
+			wantCount:          2,
+			wantManufacturerId: "IBM/S390",
+			wantMachineType:    "8561",
+			wantFeatures:       []string{"esan3", "zarch", "vx", "vxe", "vxe2"},
+		},
+		{
+			name: "single core, minimal summary",
+			input: `vendor_id       : IBM/S390
+features	: esan3 zarch vx vxe vxe2 
+
+cpu number      : 0
+machine         : 3931
+`,
+			wantCount:          1,
+			wantManufacturerId: "IBM/S390",
+			wantMachineType:    "3931",
+			wantFeatures:       []string{"zarch", "vxe2"},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseProcCpuInfoS390x(tc.input)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if len(got) != tc.wantCount {
+				t.Fatalf("expected %d CPUs, got %d", tc.wantCount, len(got))
+			}
+			// Summary fields must be applied to every cpu, not just the first
+			for i, c := range got {
+				if c.Processor != int64(i) {
+					t.Errorf("cpu %d: Processor: got %d, want %d", i, c.Processor, i)
+				}
+				if c.Architecture != S390x {
+					t.Errorf("cpu %d: Architecture: got %q, want %q", i, c.Architecture, S390x)
+				}
+				if c.ManufacturerId != tc.wantManufacturerId {
+					t.Errorf("cpu %d: ManufacturerId: got %q, want %q", i, c.ManufacturerId, tc.wantManufacturerId)
+				}
+				if c.MachineType != tc.wantMachineType {
+					t.Errorf("cpu %d: MachineType: got %q, want %q", i, c.MachineType, tc.wantMachineType)
+				}
+				for _, feat := range tc.wantFeatures {
+					if !slices.Contains(c.Features, feat) {
+						t.Errorf("cpu %d: expected feature %q in Features %v", i, feat, c.Features)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestParseProcCpuInfoS390x_Errors(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+	}{
+		{
+			name:  "malformed line",
+			input: "vendor_id       : IBM/S390\nnot a key value line\n",
+		},
+		{
+			name:  "per-cpu field before first cpu number",
+			input: "vendor_id       : IBM/S390\nmachine         : 8561\n",
+		},
+		{
+			name:  "non-numeric cpu number",
+			input: "cpu number      : abc\n",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := parseProcCpuInfoS390x(tc.input); err == nil {
+				t.Fatal("expected error, got nil")
+			}
+		})
+	}
+}
+
 func TestParseProcCpuInfo_Dispatch(t *testing.T) {
 	t.Run("routes amd64", func(t *testing.T) {
 		got, err := parseProcCpuInfo(amd64CpuInfoFixture, Amd64)
@@ -236,8 +360,21 @@ func TestParseProcCpuInfo_Dispatch(t *testing.T) {
 		}
 	})
 
+	t.Run("routes s390x", func(t *testing.T) {
+		got, err := parseProcCpuInfo(s390xCpuInfoFixture, S390x)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if len(got) == 0 {
+			t.Fatal("expected CPUs, got none")
+		}
+		if got[0].Architecture != S390x {
+			t.Errorf("expected s390x architecture, got %q", got[0].Architecture)
+		}
+	})
+
 	t.Run("unknown architecture returns error", func(t *testing.T) {
-		_, err := parseProcCpuInfo("processor\t: 0\n", "s390x")
+		_, err := parseProcCpuInfo("processor\t: 0\n", "mips64")
 		if err == nil {
 			t.Fatal("expected error for unsupported architecture, got nil")
 		}

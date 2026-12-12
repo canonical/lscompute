@@ -42,6 +42,9 @@ type CpuDetails struct {
 
 	// riscv64
 	Isa []string `json:"isa,omitempty" yaml:"isa,flow,omitempty"`
+
+	// s390x (also uses ManufacturerId and Features)
+	MachineType string `json:"machine-type,omitempty" yaml:"machine-type,omitempty"`
 }
 
 type MemoryDetails struct {
@@ -234,6 +237,7 @@ func NewMachineDetails(info *machine.Machine) *MachineDetails {
 				PartNumber:     HexInt(c.PartNumber),
 				Features:       c.Features,
 				Isa:            c.Isa,
+				MachineType:    c.MachineType,
 			}
 		}
 	}

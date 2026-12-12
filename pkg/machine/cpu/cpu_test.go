@@ -10,6 +10,7 @@ import (
 const xps13MachineRoot = "../../../test_data/machines/xps13-9350/machine-root"
 const rpiMachineRoot = "../../../test_data/machines/raspberry-pi-5/machine-root"
 const p550MachineRoot = "../../../test_data/machines/sifive-p550-premier/machine-root"
+const z15MachineRoot = "../../../test_data/machines/ibm-z15-lpar/machine-root"
 func machineHost(t *testing.T, root string) host.Host {
 	t.Helper()
 	abs, err := filepath.Abs(root)
@@ -73,6 +74,29 @@ func TestInfo_Riscv64(t *testing.T) {
 	}
 }
 
+// TestInfo_S390x exercises the full Info() pipeline on an s390x machine fixture.
+func TestInfo_S390x(t *testing.T) {
+	h := machineHost(t, z15MachineRoot)
+	cpus, err := Info(h)
+	if err != nil {
+		t.Fatalf("Info() error: %v", err)
+	}
+	if len(cpus) == 0 {
+		t.Fatal("expected at least one CPU, got none")
+	}
+	for _, c := range cpus {
+		if c.Architecture != S390x {
+			t.Errorf("Architecture = %q, want %q", c.Architecture, S390x)
+		}
+		if c.ManufacturerId == "" {
+			t.Errorf("ManufacturerId is empty for s390x CPU")
+		}
+		if c.MachineType == "" {
+			t.Errorf("MachineType is empty for s390x CPU")
+		}
+	}
+}
+
 // TestInfo_MissingCpuInfo verifies that Info returns an error when proc/cpuinfo is absent.
 func TestInfo_MissingCpuInfo(t *testing.T) {
 	// Empty host — proc/cpuinfo is missing → Info must return an error.
@@ -130,6 +154,27 @@ func TestInfoFromRawData_Riscv64(t *testing.T) {
 	}
 	if cpus[0].Architecture != Riscv64 {
 		t.Errorf("Architecture = %q, want %q", cpus[0].Architecture, Riscv64)
+	}
+}
+
+// TestInfoFromRawData_S390x verifies infoFromRawData parses s390x data correctly.
+// Identical cpus are expected to be collapsed into a single entry.
+func TestInfoFromRawData_S390x(t *testing.T) {
+	cpus, err := infoFromRawData(s390xCpuInfoFixture, "s390x")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(cpus) != 1 {
+		t.Fatalf("expected 1 CPU, got %d", len(cpus))
+	}
+	if cpus[0].Architecture != S390x {
+		t.Errorf("Architecture = %q, want %q", cpus[0].Architecture, S390x)
+	}
+	if cpus[0].ManufacturerId != "IBM/S390" {
+		t.Errorf("ManufacturerId = %q, want %q", cpus[0].ManufacturerId, "IBM/S390")
+	}
+	if cpus[0].MachineType != "8561" {
+		t.Errorf("MachineType = %q, want %q", cpus[0].MachineType, "8561")
 	}
 }
 
@@ -253,5 +298,34 @@ func TestCpuInfoFromProc_Riscv64(t *testing.T) {
 	}
 	if result[0].Architecture != Riscv64 {
 		t.Errorf("Architecture = %q, want %q", result[0].Architecture, Riscv64)
+	}
+}
+
+// TestCpuInfoFromProc_S390x spot-checks the s390x field mapping.
+func TestCpuInfoFromProc_S390x(t *testing.T) {
+	pci := procCpuInfo{
+		Architecture:   S390x,
+		ManufacturerId: "IBM/S390",
+		MachineType:    "8561",
+		Features:       []string{"zarch", "vx"},
+	}
+	result, err := cpuInfoFromProc([]procCpuInfo{pci})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(result) != 1 {
+		t.Fatalf("expected 1 result, got %d", len(result))
+	}
+	if result[0].Architecture != S390x {
+		t.Errorf("Architecture = %q, want %q", result[0].Architecture, S390x)
+	}
+	if result[0].ManufacturerId != "IBM/S390" {
+		t.Errorf("ManufacturerId = %q, want %q", result[0].ManufacturerId, "IBM/S390")
+	}
+	if result[0].MachineType != "8561" {
+		t.Errorf("MachineType = %q, want %q", result[0].MachineType, "8561")
+	}
+	if len(result[0].Features) != 2 {
+		t.Errorf("Features len = %d, want 2", len(result[0].Features))
 	}
 }
