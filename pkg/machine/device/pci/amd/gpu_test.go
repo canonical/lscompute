@@ -41,6 +41,26 @@ func TestVRam(t *testing.T) {
 		})
 	}
 }
+
+func TestVRamFallsBackWhenGTTIsUnavailable(t *testing.T) {
+	root := t.TempDir()
+	slot := "0000:03:00.0"
+	deviceDir := filepath.Join(root, "sys", "bus", "pci", "devices", slot)
+	if err := os.MkdirAll(deviceDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(deviceDir, "mem_info_vram_total"), []byte("8589934592\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := vRam(host.Fake(root), slot, Integrated)
+	if err != nil {
+		t.Fatalf("vRam() unexpected error when GTT is unavailable: %v", err)
+	}
+	if got != 8589934592 {
+		t.Fatalf("vRam() = %d, want VRAM fallback 8589934592", got)
+	}
+}
 func TestGetAmdGpuPciSlot(t *testing.T) {
 	tests := []struct {
 		name, input, machineRoot, expected, errContains string

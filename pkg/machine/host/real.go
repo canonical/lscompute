@@ -48,7 +48,6 @@ func (realHost) AMDGPUDeviceFlags(path string) (uint64, error) {
 		amdgpuInfoDevInfo = 0x16 // AMDGPU_INFO_DEV_INFO
 		// DRM_IOCTL_AMDGPU_INFO with the 32-byte drm_amdgpu_info request.
 		ioctlAmdgpuInfo = (1 << 30) | (32 << 16) | ('d' << 8) | 0x45
-		idsFlagsOffset  = 136 // Offset of ids_flags in drm_amdgpu_info_device.
 	)
 	// Matches the kernel's drm_amdgpu_info request layout.
 	type amdgpuInfo struct {
@@ -56,6 +55,18 @@ func (realHost) AMDGPUDeviceFlags(path string) (uint64, error) {
 		returnSize    uint32
 		query         uint32
 		_             [16]byte
+	}
+	// Field order through ids_flags matches drm_amdgpu_info_device in the DRM UAPI.
+	type amdgpuInfoDevice struct {
+		deviceID, chipRev, externalRev, pciRev   uint32
+		family, numShaderEngines                 uint32
+		numShaderArraysPerEngine, gpuCounterFreq uint32
+		maxEngineClock, maxMemoryClock           uint64
+		cuActiveNumber, cuAOMask                 uint32
+		cuBitmap                                 [4][4]uint32
+		enabledRBPipesMask, numRBPipes           uint32
+		numHWGFXContexts, pcieGen                uint32
+		idsFlags                                 uint64
 	}
 	var data [512]byte
 	var pinned runtime.Pinner
@@ -73,6 +84,7 @@ func (realHost) AMDGPUDeviceFlags(path string) (uint64, error) {
 	if errno != 0 {
 		return 0, errno
 	}
+	idsFlagsOffset := unsafe.Offsetof(amdgpuInfoDevice{}.idsFlags)
 	return binary.NativeEndian.Uint64(data[idsFlagsOffset:]), nil
 }
 

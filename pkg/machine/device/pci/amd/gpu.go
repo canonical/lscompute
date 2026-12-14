@@ -1,6 +1,7 @@
 package amd
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"path/filepath"
@@ -13,8 +14,9 @@ import (
 type gpuType uint8
 
 const (
-	Integrated gpuType = 0
-	Discrete   gpuType = 1
+	Discrete   gpuType = 0
+	Integrated gpuType = 1
+	Unknown    gpuType = 2
 )
 
 // GpuProperties are AMD-specific GPU properties.
@@ -53,6 +55,9 @@ func vRam(h host.Host, slot string, gpuType gpuType) (uint64, error) {
 	if gpuType == Integrated {
 		gtt, err := readMemoryFromSystemFile(h, slot, "mem_info_gtt_total")
 		if err != nil {
+			if errors.Is(err, fs.ErrNotExist) {
+				return vram, nil
+			}
 			return 0, fmt.Errorf("looking up gtt: %w", err)
 		}
 		vram += gtt
@@ -78,7 +83,7 @@ func detectGpuType(h host.Host, slot string) (gpuType, error) {
 	const idsFlagsFusion = 0x1
 	entries, err := fs.ReadDir(h.FS(), "sys/class/drm")
 	if err != nil {
-		return 0, err
+		return Unknown, err
 	}
 	for _, entry := range entries {
 		// search for the render node corresponding to the given PCI slot, e.g. /sys/class/drm/renderD128
@@ -96,16 +101,20 @@ func detectGpuType(h host.Host, slot string) (gpuType, error) {
 		}
 		// Query the corresponding render node, e.g. /dev/dri/renderD128.
 		path := filepath.Join("dev/dri", name)
-		flags, err := h.AMDGPUDeviceFlags(path)
+		reader, ok := h.(host.AMDGPUDeviceFlagReader)
+		if !ok {
+			return Unknown, fmt.Errorf("host does not support AMDGPU device flag queries")
+		}
+		flags, err := reader.AMDGPUDeviceFlags(path)
 		if err != nil {
-			return 0, fmt.Errorf("querying %s: %w", path, err)
+			return Unknown, fmt.Errorf("querying %s: %w", path, err)
 		}
 		if flags&idsFlagsFusion != 0 {
 			return Integrated, nil
 		}
 		return Discrete, nil
 	}
-	return 0, fmt.Errorf("render node not found for pci slot %s", slot)
+	return Unknown, fmt.Errorf("render node not found for pci slot %s", slot)
 }
 
 func gfxArchitecture(h host.Host, slot string) (string, error) {
