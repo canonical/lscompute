@@ -33,7 +33,7 @@ func gpuProperties(h host.Host, slot string) (*GpuProperties, error) {
 	gpuType, err := detectGpuType(h, slot)
 	if err != nil {
 		gpuType = Unknown
-		fmt.Fprintf(os.Stderr, "detecting GPU type: %v\n", err)
+		fmt.Fprintf(os.Stderr, "warning: unable to detect GPU type: %v\n", err)
 	}
 	vRamVal, err := vRam(h, slot, gpuType)
 	if err != nil {
