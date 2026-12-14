@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"golang.org/x/sys/unix"
@@ -37,6 +38,20 @@ func (h *fakeHost) EvalSymlinks(path string) (string, error) {
 		return "", fmt.Errorf("symlink %q escapes fake root", path)
 	}
 	return rel, nil
+}
+
+// AMDGPUDeviceFlags reads the recorded driver flags for a render node.
+func (h *fakeHost) AMDGPUDeviceFlags(path string) (uint64, error) {
+	fixture := filepath.Join(h.root, "run", "amdgpu", filepath.Base(path), "ids_flags")
+	data, err := os.ReadFile(fixture)
+	if err != nil {
+		return 0, fmt.Errorf("fake AMDGPUDeviceFlags: reading %s: %w", fixture, err)
+	}
+	flags, err := strconv.ParseUint(strings.TrimSpace(string(data)), 0, 64)
+	if err != nil {
+		return 0, fmt.Errorf("fake AMDGPUDeviceFlags: parsing %s: %w", fixture, err)
+	}
+	return flags, nil
 }
 
 // RunCommand maps a command invocation to a pre-recorded file under <root>/run/.

@@ -3,13 +3,16 @@ package host
 import (
 	"bufio"
 	"context"
+	"encoding/binary"
 	"fmt"
 	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
+	"unsafe"
 
 	"golang.org/x/sys/unix"
 )
@@ -32,6 +35,45 @@ func (realHost) EvalSymlinks(path string) (string, error) {
 		rel = "." // io/fs convention for root
 	}
 	return rel, nil
+}
+
+func (realHost) AMDGPUDeviceFlags(path string) (uint64, error) {
+	file, err := os.Open(filepath.Join("/", path))
+	if err != nil {
+		return 0, err
+	}
+	defer file.Close()
+
+	const (
+		amdgpuInfoDevInfo = 0x16 // AMDGPU_INFO_DEV_INFO
+		// DRM_IOCTL_AMDGPU_INFO with the 32-byte drm_amdgpu_info request.
+		ioctlAmdgpuInfo = (1 << 30) | (32 << 16) | ('d' << 8) | 0x45
+		idsFlagsOffset  = 136 // Offset of ids_flags in drm_amdgpu_info_device.
+	)
+	// Matches the kernel's drm_amdgpu_info request layout.
+	type amdgpuInfo struct {
+		returnPointer uint64
+		returnSize    uint32
+		query         uint32
+		_             [16]byte
+	}
+	var data [512]byte
+	var pinned runtime.Pinner
+	// The kernel receives this buffer's address as an integer in the request.
+	pinned.Pin(&data[0])
+	defer pinned.Unpin()
+	info := amdgpuInfo{
+		returnPointer: uint64(uintptr(unsafe.Pointer(&data[0]))),
+		returnSize:    uint32(len(data)),
+		query:         amdgpuInfoDevInfo,
+	}
+	// Ask the driver to write device information into data.
+	_, _, errno := unix.Syscall(unix.SYS_IOCTL, file.Fd(), ioctlAmdgpuInfo, uintptr(unsafe.Pointer(&info)))
+	runtime.KeepAlive(&data)
+	if errno != 0 {
+		return 0, errno
+	}
+	return binary.NativeEndian.Uint64(data[idsFlagsOffset:]), nil
 }
 
 func (realHost) RunCommand(ctx context.Context, name string, env []string, args ...string) ([]byte, error) {

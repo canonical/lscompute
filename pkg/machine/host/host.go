@@ -15,6 +15,8 @@ type Host interface {
 
 	EvalSymlinks(path string) (string, error)
 
+	AMDGPUDeviceFlags(path string) (uint64, error)
+
 	RunCommand(ctx context.Context, name string, env []string, args ...string) ([]byte, error)
 
 	DirStat(path string) (*DirStat, error)
