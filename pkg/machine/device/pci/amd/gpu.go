@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -31,7 +32,8 @@ func gpuProperties(h host.Host, slot string) (*GpuProperties, error) {
 	properties := &GpuProperties{}
 	gpuType, err := detectGpuType(h, slot)
 	if err != nil {
-		return nil, fmt.Errorf("detecting GPU type: %w", err)
+		gpuType = Unknown
+		fmt.Fprintf(os.Stderr, "detecting GPU type: %v\n", err)
 	}
 	vRamVal, err := vRam(h, slot, gpuType)
 	if err != nil {
