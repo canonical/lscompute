@@ -15,16 +15,17 @@ func TestVRam(t *testing.T) {
 		machineRoot string
 		expected    uint64
 		shouldErr   bool
+		gpuType     gpuType
 	}{
-		{name: "valid vram read hp-zbook", slot: "0000:03:00.0", machineRoot: "../../../../../test_data/machines/hp-zbook-i712850HX+RadeonPROW6600M/machine-root", expected: 8573157376, shouldErr: false},
-		{name: "invalid path hp-zbook", slot: "9999:99:99.9", machineRoot: "../../../../../test_data/machines/hp-zbook-i712850HX+RadeonPROW6600M/machine-root", shouldErr: true},
-		{name: "valid vram read lenovo", slot: "0000:c4:00.0", machineRoot: "../../../../../test_data/machines/lenovo-thinkpad-p16s/machine-root", expected: 8589934592, shouldErr: false},
-		{name: "invalid path lenovo", slot: "9999:99:99.9", machineRoot: "../../../../../test_data/machines/lenovo-thinkpad-p16s/machine-root", shouldErr: true},
+		{name: "valid vram read hp-zbook", slot: "0000:03:00.0", machineRoot: "../../../../../test_data/machines/hp-zbook-i712850HX+RadeonPROW6600M/machine-root", expected: 8573157376, shouldErr: false, gpuType: Discrete},
+		{name: "invalid path hp-zbook", slot: "9999:99:99.9", machineRoot: "../../../../../test_data/machines/hp-zbook-i712850HX+RadeonPROW6600M/machine-root", shouldErr: true, gpuType: Discrete},
+		{name: "valid vram read lenovo", slot: "0000:c4:00.0", machineRoot: "../../../../../test_data/machines/lenovo-thinkpad-p16s/machine-root", expected: 53586128896, shouldErr: false, gpuType: Integrated},
+		{name: "invalid path lenovo", slot: "9999:99:99.9", machineRoot: "../../../../../test_data/machines/lenovo-thinkpad-p16s/machine-root", shouldErr: true, gpuType: Integrated},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			h := host.Fake(tt.machineRoot)
-			got, err := vRam(h, tt.slot)
+			got, err := vRam(h, tt.slot, tt.gpuType)
 			if tt.shouldErr {
 				if err == nil {
 					t.Fatalf("expected error, got nil")
@@ -182,7 +183,7 @@ func TestVRam_InvalidContent(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := host.Fake(dir)
-	_, err := vRam(h, slot)
+	_, err := vRam(h, slot, Integrated)
 	if err == nil {
 		t.Fatal("expected error for non-numeric vram content, got nil")
 	}
