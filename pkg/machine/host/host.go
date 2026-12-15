@@ -27,3 +27,8 @@ type Host interface {
 func Real() Host { return &realHost{} }
 
 func Fake(rootDir string) Host { return &fakeHost{root: rootDir} }
+
+// AMDGPUDeviceFlagReader provides the optional AMDGPU-specific driver query.
+type AMDGPUDeviceFlagReader interface {
+	AMDGPUDeviceFlags(path string) (uint64, error)
+}

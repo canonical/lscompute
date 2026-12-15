@@ -15,16 +15,17 @@ func TestVRam(t *testing.T) {
 		machineRoot string
 		expected    uint64
 		shouldErr   bool
+		gpuType     gpuType
 	}{
-		{name: "valid vram read hp-zbook", slot: "0000:03:00.0", machineRoot: "../../../../../test_data/machines/hp-zbook-i712850HX+RadeonPROW6600M/machine-root", expected: 8573157376, shouldErr: false},
-		{name: "invalid path hp-zbook", slot: "9999:99:99.9", machineRoot: "../../../../../test_data/machines/hp-zbook-i712850HX+RadeonPROW6600M/machine-root", shouldErr: true},
-		{name: "valid vram read lenovo", slot: "0000:c4:00.0", machineRoot: "../../../../../test_data/machines/lenovo-thinkpad-p16s/machine-root", expected: 8589934592, shouldErr: false},
-		{name: "invalid path lenovo", slot: "9999:99:99.9", machineRoot: "../../../../../test_data/machines/lenovo-thinkpad-p16s/machine-root", shouldErr: true},
+		{name: "valid vram read hp-zbook", slot: "0000:03:00.0", machineRoot: "../../../../../test_data/machines/hp-zbook-i712850HX+RadeonPROW6600M/machine-root", expected: 8573157376, shouldErr: false, gpuType: Discrete},
+		{name: "invalid path hp-zbook", slot: "9999:99:99.9", machineRoot: "../../../../../test_data/machines/hp-zbook-i712850HX+RadeonPROW6600M/machine-root", shouldErr: true, gpuType: Discrete},
+		{name: "valid vram read lenovo", slot: "0000:c4:00.0", machineRoot: "../../../../../test_data/machines/lenovo-thinkpad-p16s/machine-root", expected: 53586128896, shouldErr: false, gpuType: Integrated},
+		{name: "invalid path lenovo", slot: "9999:99:99.9", machineRoot: "../../../../../test_data/machines/lenovo-thinkpad-p16s/machine-root", shouldErr: true, gpuType: Integrated},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			h := host.Fake(tt.machineRoot)
-			got, err := vRam(h, tt.slot)
+			got, err := vRam(h, tt.slot, tt.gpuType)
 			if tt.shouldErr {
 				if err == nil {
 					t.Fatalf("expected error, got nil")
@@ -38,6 +39,26 @@ func TestVRam(t *testing.T) {
 				t.Fatalf("expected %d, got %d", tt.expected, got)
 			}
 		})
+	}
+}
+
+func TestVRamFallsBackWhenGTTIsUnavailable(t *testing.T) {
+	root := t.TempDir()
+	slot := "0000:03:00.0"
+	deviceDir := filepath.Join(root, "sys", "bus", "pci", "devices", slot)
+	if err := os.MkdirAll(deviceDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(deviceDir, "mem_info_vram_total"), []byte("8589934592\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := vRam(host.Fake(root), slot, Integrated)
+	if err != nil {
+		t.Fatalf("vRam() unexpected error when GTT is unavailable: %v", err)
+	}
+	if got != 8589934592 {
+		t.Fatalf("vRam() = %d, want VRAM fallback 8589934592", got)
 	}
 }
 func TestGetAmdGpuPciSlot(t *testing.T) {
@@ -182,7 +203,7 @@ func TestVRam_InvalidContent(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := host.Fake(dir)
-	_, err := vRam(h, slot)
+	_, err := vRam(h, slot, Integrated)
 	if err == nil {
 		t.Fatal("expected error for non-numeric vram content, got nil")
 	}
