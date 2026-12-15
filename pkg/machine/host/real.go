@@ -46,8 +46,15 @@ func (realHost) AMDGPUDeviceFlags(path string) (uint64, error) {
 
 	const (
 		amdgpuInfoDevInfo = 0x16 // AMDGPU_INFO_DEV_INFO
+		// AMD DRM request codes, see the kernel headers
+		// include/uapi/drm/drm.h and include/uapi/drm/amdgpu_drm.h
+		drmIoctlWrite       = 1 << 30
+		drmIoctlSize32      = 32 << 16
+		drmIoctlTypeD       = 'd' << 8
+		drmAmdgpuInfoNumber = 0x45
+
 		// DRM_IOCTL_AMDGPU_INFO with the 32-byte drm_amdgpu_info request.
-		ioctlAmdgpuInfo = (1 << 30) | (32 << 16) | ('d' << 8) | 0x45
+		ioctlAmdgpuInfo = drmIoctlWrite | drmIoctlSize32 | drmIoctlTypeD | drmAmdgpuInfoNumber
 	)
 	// Matches the kernel's drm_amdgpu_info request layout.
 	type amdgpuInfo struct {
