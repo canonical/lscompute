@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"testing"
@@ -183,127 +184,356 @@ func TestNewMachineDetailsIncludesAPUSYS(t *testing.T) {
 	}
 }
 
-func Example_marshalJson() {
-	machineInfo := machineInfoForExamples()
-	testOutput, err := NewMachineDetails(machineInfo).Marshal(FormatJSON)
+// jsonSection marshals info to JSON and returns only the given top-level section,
+// so that each test can assert the part it is about.
+func jsonSection(info *machine.Machine, section string) (string, error) {
+	data, err := NewMachineDetails(info).Marshal(FormatJSON)
 	if err != nil {
-		fmt.Printf("Marshal() failed: %v", err)
+		return "", fmt.Errorf("Marshal() failed: %w", err)
+	}
+
+	var sections map[string]json.RawMessage
+	if err := json.Unmarshal(data, &sections); err != nil {
+		return "", fmt.Errorf("json.Unmarshal() failed: %w", err)
+	}
+
+	var out bytes.Buffer
+	if err := json.Indent(&out, sections[section], "", "  "); err != nil {
+		return "", fmt.Errorf("section %q: %w", section, err)
+	}
+	return out.String(), nil
+}
+
+func printJSONSection(info *machine.Machine, section string) {
+	output, err := jsonSection(info, section)
+	if err != nil {
+		fmt.Println(err)
 		return
 	}
-	fmt.Println(string(testOutput))
+	fmt.Println(output)
+}
+
+func Example_marshalJson_cpus() {
+	printJSONSection(&machine.Machine{
+		CPUs: []cpu.CPU{{
+			Architecture:   "amd64",
+			ManufacturerId: "GenuineIntel",
+			Flags:          []string{"fpu", "vme", "de"},
+		}},
+	}, "cpus")
+	// Output:
+	// [
+	//   {
+	//     "architecture": "amd64",
+	//     "manufacturer-id": "GenuineIntel",
+	//     "flags": [
+	//       "fpu",
+	//       "vme",
+	//       "de"
+	//     ]
+	//   }
+	// ]
+}
+
+func Example_marshalJson_memory() {
+	printJSONSection(&machine.Machine{
+		Memory: memory.Memory{
+			TotalRam:  67012501504,
+			TotalSwap: 0,
+		},
+	}, "memory")
 	// Output:
 	// {
-	//   "cpus": [
-	//     {
-	//       "architecture": "amd64",
-	//       "manufacturer-id": "GenuineIntel",
-	//       "flags": [
-	//         "fpu",
-	//         "vme",
-	//         "de"
-	//       ]
-	//     }
-	//   ],
-	//   "memory": {
-	//     "total-ram": 67012501504,
-	//     "total-swap": 0
-	//   },
-	//   "disks": [
-	//     {
-	//       "mount-point": "/",
-	//       "path": "/var/lib/snapd/snaps",
-	//       "total": 1006451294208,
-	//       "avail": 943543738368
-	//     },
-	//     {
-	//       "path": "/home",
-	//       "total": 1000000000000000,
-	//       "avail": 40000000
-	//     }
-	//   ],
-	//   "devices": [
-	//     {
-	//       "bus": "pci",
-	//       "slot": "0000:00:00.0",
-	//       "bus-number": "0x0",
-	//       "device-class": "0x600",
-	//       "vendor-id": "0x8086",
-	//       "device-id": "0x4637",
-	//       "subvendor-id": "0x103C",
-	//       "subdevice-id": "0x89C6"
-	//     },
-	//     {
-	//       "bus": "pci",
-	//       "slot": "0000:00:02.0",
-	//       "bus-number": "0x0",
-	//       "device-class": "0x300",
-	//       "vendor-id": "0x8086",
-	//       "device-id": "0x9B41",
-	//       "subvendor-id": "0x1028",
-	//       "subdevice-id": "0x962",
-	//       "additional-properties": {
-	//         "vram": 14477950976
-	//       }
-	//     },
-	//     {
-	//       "bus": "pci",
-	//       "bus-number": "0x4",
-	//       "vendor-id": "0x8086"
-	//     },
-	//     {
-	//       "bus": "pci",
-	//       "slot": "0000:01:00.0",
-	//       "bus-number": "0x1",
-	//       "device-class": "0x300",
-	//       "vendor-id": "0x10DE",
-	//       "device-id": "0x1B06",
-	//       "subvendor-id": "0x10DE",
-	//       "subdevice-id": "0x1B06",
-	//       "additional-properties": {
-	//         "vram": 11811160064,
-	//         "compute-capability": "6.1",
-	//         "driver-version": "580.95.05"
-	//       }
-	//     },
-	//     {
-	//       "bus": "pci",
-	//       "bus-number": "0x1",
-	//       "device-id": "0x2E12",
-	//       "additional-properties": {
-	//         "compute-capability": "12.1",
-	//         "driver-version": "615.71.09"
-	//       }
-	//     },
-	//     {
-	//       "bus": "pci",
-	//       "slot": "0000:03:00.0",
-	//       "bus-number": "0x3",
-	//       "device-class": "0x300",
-	//       "vendor-id": "0x1002",
-	//       "device-id": "0x73E1",
-	//       "subvendor-id": "0x103C",
-	//       "subdevice-id": "0x89C6",
-	//       "additional-properties": {
-	//         "microarchitecture": "gfx1032",
-	//         "vram": 8573157376
-	//       }
-	//     },
-	//     {
-	//       "bus": "usb",
-	//       "bus-number": "0x7",
-	//       "device-number": 1,
-	//       "vendor-id": "0x1D6B",
-	//       "product-id": "0x2",
-	//       "vendor-name": "Linux Foundation",
-	//       "product-name": "2.0 root hub"
-	//     },
-	//     {
-	//       "bus": "fastrpc",
-	//       "domain": "adsp"
-	//     }
-	//   ]
+	//   "total-ram": 67012501504,
+	//   "total-swap": 0
 	// }
+}
 
+func Example_marshalJson_disks() {
+	printJSONSection(&machine.Machine{
+		Disk: []disk.Disk{{
+			MountPoint: new("/"),
+			Path:       "/var/lib/snapd/snaps",
+			Total:      1006451294208,
+			Available:  943543738368,
+		}},
+	}, "disks")
+	// Output:
+	// [
+	//   {
+	//     "mount-point": "/",
+	//     "path": "/var/lib/snapd/snaps",
+	//     "total": 1006451294208,
+	//     "avail": 943543738368
+	//   }
+	// ]
+}
+
+func Example_marshalJson_pciDevice() {
+	printJSONSection(&machine.Machine{
+		PCIDevices: []pci.Device{{
+			Bus:         pci.BusName,
+			Slot:        "0000:00:00.0",
+			BusNumber:   0x0,
+			DeviceClass: 0x600,
+			VendorId:    0x8086,
+			DeviceId:    0x4637,
+			SubvendorId: new(uint16(0x103C)),
+			SubdeviceId: new(uint16(0x89C6)),
+		}},
+	}, "devices")
+	// Output:
+	// [
+	//   {
+	//     "bus": "pci",
+	//     "slot": "0000:00:00.0",
+	//     "bus-number": "0x0",
+	//     "device-class": "0x600",
+	//     "vendor-id": "0x8086",
+	//     "device-id": "0x4637",
+	//     "subvendor-id": "0x103C",
+	//     "subdevice-id": "0x89C6"
+	//   }
+	// ]
+}
+
+func Example_marshalJson_intelGpu() {
+	printJSONSection(&machine.Machine{
+		PCIDevices: []pci.Device{{
+			Bus:         pci.BusName,
+			Slot:        "0000:00:02.0",
+			BusNumber:   0x0,
+			DeviceClass: 0x300,
+			VendorId:    0x8086,
+			DeviceId:    0x9B41,
+			SubvendorId: new(uint16(0x1028)),
+			SubdeviceId: new(uint16(0x962)),
+			AdditionalProperties: &intel.GpuProperties{
+				Vram: 14477950976,
+			},
+		}},
+	}, "devices")
+	// Output:
+	// [
+	//   {
+	//     "bus": "pci",
+	//     "slot": "0000:00:02.0",
+	//     "bus-number": "0x0",
+	//     "device-class": "0x300",
+	//     "vendor-id": "0x8086",
+	//     "device-id": "0x9B41",
+	//     "subvendor-id": "0x1028",
+	//     "subdevice-id": "0x962",
+	//     "additional-properties": {
+	//       "vram": 14477950976
+	//     }
+	//   }
+	// ]
+}
+
+func Example_marshalJson_nvidiaGpu() {
+	printJSONSection(&machine.Machine{
+		PCIDevices: []pci.Device{{
+			Bus:         pci.BusName,
+			Slot:        "0000:01:00.0",
+			BusNumber:   0x1,
+			DeviceClass: 0x300,
+			VendorId:    0x10DE,
+			DeviceId:    0x1B06,
+			SubvendorId: new(uint16(0x10DE)),
+			SubdeviceId: new(uint16(0x1B06)),
+			AdditionalProperties: &nvidia.GpuProperties{
+				Vram:              11811160064,
+				ComputeCapability: "6.1",
+				DriverVersion:     "580.95.05",
+			},
+		}},
+	}, "devices")
+	// Output:
+	// [
+	//   {
+	//     "bus": "pci",
+	//     "slot": "0000:01:00.0",
+	//     "bus-number": "0x1",
+	//     "device-class": "0x300",
+	//     "vendor-id": "0x10DE",
+	//     "device-id": "0x1B06",
+	//     "subvendor-id": "0x10DE",
+	//     "subdevice-id": "0x1B06",
+	//     "additional-properties": {
+	//       "vram": 11811160064,
+	//       "compute-capability": "6.1",
+	//       "driver-version": "580.95.05"
+	//     }
+	//   }
+	// ]
+}
+
+func Example_marshalJson_amdGpu() {
+	printJSONSection(&machine.Machine{
+		PCIDevices: []pci.Device{{
+			Bus:         pci.BusName,
+			Slot:        "0000:03:00.0",
+			BusNumber:   0x3,
+			DeviceClass: 0x300,
+			VendorId:    0x1002,
+			DeviceId:    0x73E1,
+			SubvendorId: new(uint16(0x103C)),
+			SubdeviceId: new(uint16(0x89C6)),
+			AdditionalProperties: &amd.GpuProperties{
+				Vram:              8573157376,
+				Microarchitecture: "gfx1032",
+			},
+		}},
+	}, "devices")
+	// Output:
+	// [
+	//   {
+	//     "bus": "pci",
+	//     "slot": "0000:03:00.0",
+	//     "bus-number": "0x3",
+	//     "device-class": "0x300",
+	//     "vendor-id": "0x1002",
+	//     "device-id": "0x73E1",
+	//     "subvendor-id": "0x103C",
+	//     "subdevice-id": "0x89C6",
+	//     "additional-properties": {
+	//       "microarchitecture": "gfx1032",
+	//       "vram": 8573157376
+	//     }
+	//   }
+	// ]
+}
+
+func Example_marshalJson_usbDevice() {
+	printJSONSection(&machine.Machine{
+		USBDevices: []usb.Device{{
+			Bus:          usb.BusName,
+			BusNumber:    7,
+			DeviceNumber: 1,
+			VendorId:     0x1D6B,
+			ProductId:    0x2,
+			FriendlyNames: usb.FriendlyNames{
+				VendorName:  "Linux Foundation",
+				ProductName: "2.0 root hub",
+			},
+		}},
+	}, "devices")
+	// Output:
+	// [
+	//   {
+	//     "bus": "usb",
+	//     "bus-number": "0x7",
+	//     "device-number": 1,
+	//     "vendor-id": "0x1D6B",
+	//     "product-id": "0x2",
+	//     "vendor-name": "Linux Foundation",
+	//     "product-name": "2.0 root hub"
+	//   }
+	// ]
+}
+
+func Example_marshalJson_fastrpcDevice() {
+	printJSONSection(&machine.Machine{
+		FastRPCDevices: []fastrpc.Device{{
+			Bus:    fastrpc.BusName,
+			Domain: fastrpc.ADSPDomain,
+			Index:  0,
+			Secure: false,
+		}},
+	}, "devices")
+	// Output:
+	// [
+	//   {
+	//     "bus": "fastrpc",
+	//     "domain": "adsp"
+	//   }
+	// ]
+}
+
+func TestMarshalJSONOmitsMissingValues(t *testing.T) {
+	tests := []struct {
+		name    string
+		info    *machine.Machine
+		section string
+		want    string
+	}{
+		{
+			name: "disk without mount point",
+			info: &machine.Machine{
+				Disk: []disk.Disk{{
+					Path:      "/home",
+					Total:     1000000000000000,
+					Available: 40000000,
+				}},
+			},
+			section: "disks",
+			want: `[
+  {
+    "path": "/home",
+    "total": 1000000000000000,
+    "avail": 40000000
+  }
+]`,
+		},
+		{
+			name: "Intel device without additional properties (missing clinfo)",
+			info: &machine.Machine{
+				PCIDevices: []pci.Device{{
+					Bus:       pci.BusName,
+					BusNumber: 0x4,
+					VendorId:  pci.VendorIntel,
+				}},
+			},
+			section: "devices",
+			want: `[
+  {
+    "bus": "pci",
+    "bus-number": "0x4",
+    "vendor-id": "0x8086"
+  }
+]`,
+		},
+		{
+			name: "NVIDIA GPU without VRAM ([N/A] from nvidia-smi on DGX Spark)",
+			info: &machine.Machine{
+				PCIDevices: []pci.Device{{
+					Bus:       pci.BusName,
+					BusNumber: 0x1,
+					DeviceId:  0x2E12,
+					AdditionalProperties: &nvidia.GpuProperties{
+						Vram:              0,
+						ComputeCapability: "12.1",
+						DriverVersion:     "615.71.09",
+					},
+				}},
+			},
+			section: "devices",
+			want: `[
+  {
+    "bus": "pci",
+    "bus-number": "0x1",
+    "device-id": "0x2E12",
+    "additional-properties": {
+      "compute-capability": "12.1",
+      "driver-version": "615.71.09"
+    }
+  }
+]`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := jsonSection(tt.info, tt.section)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tt.want {
+				t.Errorf("got:\n%s\nwant:\n%s", got, tt.want)
+			}
+		})
+	}
 }
 
 func Example_marshalPlain() {
